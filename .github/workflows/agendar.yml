@@ -1,0 +1,96 @@
+name: Agendar vídeo
+
+# Formulário para agendar um vídeo pronto, com um horário para cada rede.
+# Antes, envie o vídeo para Releases > "Vídeos para agendar" (ou use um link direto).
+
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: "Vídeo: nome do arquivo em Releases > Vídeos para agendar (ex.: apto-centro.mp4) ou um link direto"
+        required: true
+      titulo:
+        description: "Título (vira o título no YouTube e no Facebook)"
+        required: false
+        default: ""
+      legenda:
+        description: "Legenda do post. Para pular linha, escreva // . Vazio = usa o .txt com o mesmo nome do vídeo"
+        required: false
+        default: ""
+      instagram:
+        description: "Instagram: data e hora (ex.: 16/12/2026 09:00), agora, ou vazio para não publicar"
+        required: false
+        default: ""
+      facebook:
+        description: "Facebook: data e hora, agora, ou vazio"
+        required: false
+        default: ""
+      youtube:
+        description: "YouTube: data e hora, agora, ou vazio"
+        required: false
+        default: ""
+      tiktok:
+        description: "TikTok: data e hora, agora, ou vazio"
+        required: false
+        default: ""
+      linkedin:
+        description: "LinkedIn: data e hora, agora, ou vazio"
+        required: false
+        default: ""
+      capa:
+        description: "Capa (opcional): imagem em Releases > Vídeos para agendar. Vale no Instagram e no YouTube"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: onefeed
+  cancel-in-progress: false
+
+jobs:
+  agendar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Criar o projeto
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VIDEO: ${{ inputs.video }}
+          TITULO: ${{ inputs.titulo }}
+          LEGENDA: ${{ inputs.legenda }}
+          CAPA: ${{ inputs.capa }}
+          QUANDO_INSTAGRAM: ${{ inputs.instagram }}
+          QUANDO_FACEBOOK: ${{ inputs.facebook }}
+          QUANDO_YOUTUBE: ${{ inputs.youtube }}
+          QUANDO_TIKTOK: ${{ inputs.tiktok }}
+          QUANDO_LINKEDIN: ${{ inputs.linkedin }}
+        run: python agendar.py
+
+      - name: Salvar o projeto
+        env:
+          NOME: ${{ inputs.titulo || inputs.video }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projetos/
+          git commit -m "Agenda: $NOME"
+          git pull --rebase -q && git push
+
+      # Confere a agenda logo em seguida (publica na hora o que estiver como "agora").
+      - name: Chamar a publicação
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run publicar.yml --ref "${{ github.event.repository.default_branch }}"

@@ -1,0 +1,16 @@
+{
+  "titulo": "Apartamento 2 dormitórios no Centro de Porto Alegre",
+  "legenda": "Apartamento de 2 dormitórios no Centro, perto de tudo.\nAgende sua visita pelo WhatsApp.\n#imoveis #portoalegre #apartamento",
+  "video": "2026-12-16-apartamento-2-dormitorios-no-centro.mp4",
+  "capa": "",
+  "criado_em": "2026-12-15 20:30",
+  "publicacoes": [
+    {"rede": "instagram", "quando": "2026-12-16 09:00", "status": "agendado"},
+    {"rede": "facebook", "quando": "2026-12-16 12:00", "status": "agendado"},
+    {"rede": "youtube", "quando": "2026-12-16 18:00", "status": "agendado",
+     "titulo": "Apê 2 dorms no Centro de POA"},
+    {"rede": "tiktok", "quando": "2026-12-16 20:30", "status": "agendado",
+     "legenda": "Olha esse apê no Centro! #imoveis #poa"},
+    {"rede": "linkedin", "quando": "2026-12-17 08:00", "status": "agendado"}
+  ]
+}

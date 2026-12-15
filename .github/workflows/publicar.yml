@@ -1,0 +1,117 @@
+name: Publicar agendados
+
+# A cada 30 minutos confere os projetos em projetos/ e publica cada publicação que chegou
+# na hora, na rede dela. Também roda logo depois de "Agendar vídeo".
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7,37 * * * *"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: onefeed
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Conferir agenda
+        id: agenda
+        run: python agenda.py
+
+      - name: Instalar dependências
+        if: steps.agenda.outputs.tem == 'sim'
+        run: pip install -r requirements.txt
+
+      - name: Baixar vídeos e capas da página de downloads
+        if: steps.agenda.outputs.tem == 'sim'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p baixados
+          while IFS= read -r arq; do
+            [ -n "$arq" ] || continue
+            gh release download videos --pattern "$arq" --dir baixados --clobber || echo "::warning::$arq não encontrado em Releases > videos"
+          done < baixar.txt
+
+      # Facebook e Instagram baixam o vídeo de um link público: ele vai para o GitHub Pages.
+      - name: Montar o site (vídeos da rodada e página de conexão)
+        if: steps.agenda.outputs.link == 'sim'
+        run: |
+          mkdir -p site/v site/conectar site/termos site/privacidade
+          cp baixados/* site/v/ 2>/dev/null || true
+          cp pagina/conectar.html site/conectar/index.html
+          cp pagina/termos.html site/termos/index.html
+          cp pagina/privacidade.html site/privacidade/index.html
+          cp pagina/index.html site/index.html
+
+      - name: Enviar para o GitHub Pages
+        if: steps.agenda.outputs.link == 'sim'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Publicar no GitHub Pages
+        id: pages
+        if: steps.agenda.outputs.link == 'sim'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Aguardar antes da 2ª tentativa do Pages
+        if: steps.agenda.outputs.link == 'sim' && steps.pages.outcome == 'failure'
+        run: sleep 45
+
+      - name: Publicar no GitHub Pages (2ª tentativa)
+        id: pages2
+        if: steps.agenda.outputs.link == 'sim' && steps.pages.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Publicar nas redes
+        id: publicar
+        if: steps.agenda.outputs.tem == 'sim'
+        env:
+          META_TOKEN: ${{ secrets.META_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          LINKEDIN_TOKEN: ${{ secrets.LINKEDIN_TOKEN }}
+          SECRETS_TOKEN: ${{ secrets.SECRETS_TOKEN }}
+          URL1: ${{ steps.pages.outputs.page_url }}
+          URL2: ${{ steps.pages2.outputs.page_url }}
+        run: |
+          url="${URL1:-$URL2}"
+          args=(--pasta baixados)
+          if [ -n "$url" ]; then args+=(--base-url "${url%/}/v"); fi
+          python publicar.py "${args[@]}"
+
+      - name: Salvar o resultado nos projetos
+        if: always() && steps.agenda.outputs.tem == 'sim'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projetos/
+          git diff --cached --quiet || (git commit -m "Registra publicações" && git pull --rebase -q && git push)
