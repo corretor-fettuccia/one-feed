@@ -30,9 +30,9 @@
         "y": 0.054,
         "girar": 0,
         "espelhar": false,
-        "brilho": -0.25,
-        "contraste": 1.11,
-        "saturacao": 0
+        "brilho": 0,
+        "contraste": 1,
+        "saturacao": 1
       },
       "volume": 100
     }
