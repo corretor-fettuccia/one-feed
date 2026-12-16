@@ -100,8 +100,10 @@
     }
   },
   "textos": [],
-  "estado": "montando",
+  "estado": "agendado",
   "criado_em": "2026-12-16 18:42",
   "atualizado_em": "2026-12-16 19:01",
-  "montagem_pedida_em": "2026-12-16T22:01:36.113Z"
+  "montagem_pedida_em": "2026-12-16T22:01:36.113Z",
+  "renderizado_em": "2026-12-16 19:04",
+  "duracao_final": 57.1
 }
