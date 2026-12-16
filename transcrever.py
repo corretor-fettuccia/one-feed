@@ -28,9 +28,15 @@ def _ouvir(modelo, origem, tmp):
     palavras = []
     if not tem_audio(origem):
         return palavras
-    wav = Path(tmp) / "audio.wav"
-    rodar(["ffmpeg", "-y", "-v", "error", "-i", origem, "-vn", "-ac", "1", "-ar", "16000", wav])
-    trechos, _ = modelo.transcribe(str(wav), language="pt", word_timestamps=True, vad_filter=True, beam_size=5)
+    # O FFmpeg entrega o áudio já pronto (mono, 16 kHz, números de 32 bits); assim o modelo não precisa
+    # abrir o arquivo sozinho (a biblioteca que ele usa para isso muda de versão e quebra).
+    import numpy as np
+    bruto = Path(tmp) / "audio.f32"
+    rodar(["ffmpeg", "-y", "-v", "error", "-i", origem, "-vn", "-ac", "1", "-ar", "16000", "-f", "f32le", bruto])
+    audio = np.fromfile(bruto, dtype=np.float32)
+    if not audio.size:
+        return palavras
+    trechos, _ = modelo.transcribe(audio, language="pt", word_timestamps=True, vad_filter=True, beam_size=5)
     for t in trechos:
         for w in t.words or []:
             texto = w.word.strip()
