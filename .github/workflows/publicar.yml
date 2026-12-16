@@ -53,15 +53,12 @@ jobs:
           done < baixar.txt
 
       # Facebook e Instagram baixam o vídeo de um link público: ele vai para o GitHub Pages.
-      - name: Montar o site (vídeos da rodada e página de conexão)
+      - name: Montar o site (vídeos da rodada, editor e página de conexão)
         if: steps.agenda.outputs.link == 'sim'
         run: |
-          mkdir -p site/v site/conectar site/termos site/privacidade
+          scripts/montar_site.sh
+          mkdir -p site/v
           cp baixados/* site/v/ 2>/dev/null || true
-          cp pagina/conectar.html site/conectar/index.html
-          cp pagina/termos.html site/termos/index.html
-          cp pagina/privacidade.html site/privacidade/index.html
-          cp pagina/index.html site/index.html
 
       - name: Enviar para o GitHub Pages
         if: steps.agenda.outputs.link == 'sim'

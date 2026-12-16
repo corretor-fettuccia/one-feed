@@ -4,10 +4,31 @@ Um vídeo, todas as redes, cada uma no seu horário. O One Feed publica o mesmo 
 **Instagram**, **Facebook**, **YouTube (Shorts)**, **TikTok** e **LinkedIn**, com um horário
 (e, se quiser, uma legenda) diferente para cada rede.
 
-A entrada é **um vídeo pronto, feito por você**. O editor (cortes, trilha, legendas pela sua fala, máscaras,
-narração) vem nas próximas etapas e vai gerar esse vídeo.
+## Editor (o jeito principal)
 
-## Como agendar um vídeo
+Abra **https://corretor-fettuccia.github.io/one-feed/editor/**. São três etapas:
+
+1. **Editar:** adicione vídeos e fotos, corte, mude a ordem (arrastando na linha do tempo), a velocidade,
+   aplique máscaras, escolha uma música grátis (Openverse, licença livre para uso comercial) ou envie a sua,
+   ponha narração (voz sintética ou a sua gravada) e escolha a capa.
+2. **Legendas:** o One Feed ouve os clipes, escreve o que você falou (palavra por palavra) e você corrige o
+   que precisar. Escolha o estilo das letras, a cor do destaque, a posição e o tamanho.
+3. **Publicar:** título, legenda do post, e para cada rede o seu horário (ou "assim que ficar pronto") e,
+   se quiser, uma legenda própria. **Agendar publicações** monta o vídeo no GitHub e agenda tudo.
+
+Na primeira vez o editor pede uma **chave de acesso do GitHub** (fine-grained, só deste repositório, com
+**Contents** e **Actions** em Read and write). Ela fica guardada só no navegador onde foi colada.
+
+Como funciona por dentro:
+- Os arquivos enviados ficam no ramo **envios** (em partes de 8 MB, porque o navegador não consegue
+  mandar arquivos para Releases). A edição fica em `projetos/<projeto>/edicao.json`.
+- **Actions > Transcrever fala** (`transcrever.py`, com faster-whisper) grava `transcricao.json`.
+- **Actions > Montar vídeo do editor** (`renderizar.py`) junta tudo com o FFmpeg, manda o vídeo e a capa
+  para **Releases > Vídeos agendados** e cria o `projeto.json`. Daí em diante é o mesmo agendamento de sempre.
+- A prévia do editor e a montagem usam as mesmas regras (`pagina/editor/edicao.js` e `onefeed/edicao.py`);
+  `tests/test_edicao.py` confere que as duas dão o mesmo resultado.
+
+## Agendar um vídeo pronto (sem o editor)
 
 1. **Envie o vídeo.** Abra **Releases > Vídeos para agendar**, clique no lápis (**Edit**), arraste o
    `.mp4` para a caixa de arquivos e clique em **Update release**. Aceita até 2 GB.
@@ -53,9 +74,9 @@ publicação pode ter `"legenda"` e `"titulo"` próprios; sem eles, vale o do pr
      **Secrets: Read and write**, para guardar a chave nova que o TikTok entrega a cada uso).
      Sem a auditoria do TikTok, o post sai privado ou vai como rascunho.
    - **LinkedIn:** app próprio no LinkedIn Developers. `LINKEDIN_TOKEN` (vale 60 dias).
-3. **Página de conexão (YouTube e TikTok):** rode **Actions > Publicar página de conexão**. O resumo
-   mostra o endereço `.../one-feed/conectar/`, que precisa estar cadastrado como URI de redirecionamento
-   no Google e no TikTok.
+3. **Site (editor e página de conexão):** é publicado sozinho a cada mudança em `pagina/`
+   (**Actions > Publicar site e editor**). O endereço `.../one-feed/conectar/` precisa estar cadastrado como
+   URI de redirecionamento no Google e no TikTok.
 
 As páginas de downloads (**Vídeos para agendar** e **Vídeos agendados**) são criadas sozinhas pelo
 workflow **Preparar páginas de downloads**.
@@ -69,11 +90,12 @@ workflow **Preparar páginas de downloads**.
 - `onefeed/redes/`: Meta (Facebook e Instagram), YouTube, TikTok e LinkedIn.
 - `testar.py` e **Actions > Testar conexões**: confere as chaves de cada rede sem publicar nada.
 - `config.json`: `max_por_execucao` (publicações por rodada) e `tentativas`.
+- `pagina/editor/`: o editor (roda no navegador). `renderizar.py`, `transcrever.py` e `onefeed/render.py`,
+  `onefeed/legendas.py`, `onefeed/edicao.py`, `onefeed/envios.py`: a montagem do vídeo.
 
 Testes: `python -m unittest discover -s tests`.
 
 ## Próximas etapas
 
-1. Editor web (GitHub Pages): montar o vídeo, trilha, narração por TTS, capa, prévia e agendamento por rede.
-2. Legendas pela sua fala: detecção da fala no vídeo, transcrição palavra por palavra e revisão.
-3. Edição de áudio, remover silêncios e máscaras.
+- Máscara "Recorte da pessoa" (separar a pessoa do fundo).
+- Limpeza automática do ramo **envios** quando ele crescer muito.

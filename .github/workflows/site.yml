@@ -1,0 +1,40 @@
+name: Publicar site e editor
+
+# Coloca no ar o site do One Feed (editor, conexão, termos e privacidade) sempre que a pasta
+# pagina/ muda. O endereço do editor é https://<usuário>.github.io/one-feed/editor/
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["pagina/**", "scripts/montar_site.sh", ".github/workflows/site.yml"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: onefeed
+  cancel-in-progress: false
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar o site
+        run: scripts/montar_site.sh
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Publicar no GitHub Pages
+        id: pages
+        uses: actions/deploy-pages@v4
+      - name: Mostrar o endereço
+        run: |
+          url="${{ steps.pages.outputs.page_url }}"
+          echo "## Site no ar" >> "$GITHUB_STEP_SUMMARY"
+          echo "Editor: ${url%/}/editor/" >> "$GITHUB_STEP_SUMMARY"
