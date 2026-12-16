@@ -9,7 +9,7 @@
       "arquivo": "cfeugc.webp",
       "tipo": "foto",
       "nome": "Foto-Corporativa",
-      "duracao": 6.5,
+      "duracao": 6.8,
       "inicio": 0,
       "fim": 3,
       "velocidade": 1,
@@ -109,5 +109,5 @@
   },
   "estado": "rascunho",
   "criado_em": "2026-12-16 13:52",
-  "atualizado_em": "2026-12-16 14:15"
+  "atualizado_em": "2026-12-16 14:16"
 }
