@@ -115,6 +115,19 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .bloco-t .alca.dir { right: 0; border-radius: 0 6px 6px 0; }
 .dica-corte { position: absolute; right: 16px; bottom: 4px; background: rgba(0,0,0,.8); padding: 1px 6px; border-radius: 4px; font-size: 11px; z-index: 4; font-variant-numeric: tabular-nums; }
 .bloco-t.leg { background: #2F63B8; }
+.bloco-t.txt { background: #B04A7A; cursor: grab; touch-action: none; }
+.bloco-t.txt.sel { outline: 2px solid #FFD54A; outline-offset: -2px; z-index: 2; }
+.bloco-t.txt .nome-txt { overflow: hidden; text-overflow: ellipsis; pointer-events: none; padding-left: 4px; }
+.vazio-txt { position: sticky; left: 0; background: none; border: 0; color: var(--apagado); font-size: 12px; padding: 7px 9px; }
+.vazio-txt:hover { color: var(--roxo-claro); }
+.camada-textos { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.camada-textos .texto-sobre { pointer-events: auto; }
+.camada-textos .texto-sobre.estatico { pointer-events: none; cursor: default; }
+.texto-sobre { position: absolute; white-space: pre-wrap; text-align: center; line-height: 1.15; cursor: move; user-select: none; touch-action: none; max-width: 94%; }
+.texto-sobre.sel { outline: 2px dashed #C9A8E8; outline-offset: 6px; }
+.fontes-texto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.fontes-texto button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 10px; border: 1px solid var(--linha); background: var(--campo); color: var(--texto); }
+.fontes-texto button.ativa { border: 2px solid var(--roxo-forte); }
 .bloco-t.narr { background: #1F7A7A; }
 .bloco-t.trilha { background: #A8652A; }
 .cursor-t { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #FF6B6B; z-index: 5; cursor: ew-resize; touch-action: none; }
@@ -160,6 +173,7 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .estilos button.ativa { border: 2px solid var(--roxo-forte); }
 .cores { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .cores button { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; }
+.cores button { border: 2px solid #3A3A48; }
 .cores button.ativa { border-color: #fff; }
 
 /* publicar */

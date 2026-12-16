@@ -18,6 +18,15 @@
     karaoke: { nome: "Karaokê", fonte: "Poppins", peso: 800, caixaAlta: true, contorno: 4, sombra: 2, fundo: null, escala: 0.95 },
   };
   const POSICOES = { embaixo: [2, 0.22], meio: [5, 0.0], "em cima": [8, 0.16] };
+  // Fontes da ferramenta Texto (mesmos nomes de onefeed/legendas.py, FONTES_TEXTO)
+  const FONTES_TEXTO = {
+    // linha: altura da linha no vídeo final (o programa de legendas usa a altura total da fonte)
+    negrito: { nome: "Negrito", css: "Poppins", peso: 800, linha: 1.76 },
+    classica: { nome: "Clássica", css: "Poppins", peso: 600, linha: 1.76 },
+    impacto: { nome: "Impacto", css: "Anton", peso: 400, linha: 1.73 },
+    moderna: { nome: "Moderna", css: "Bebas Neue", peso: 400, linha: 1.2 },
+    manuscrita: { nome: "Manuscrita", css: "Pacifico", peso: 400, linha: 1.75 },
+  };
 
   const r3 = (x) => Math.round(x * 1000) / 1000;
   function num(v, padrao) {
@@ -151,7 +160,7 @@
     return null;
   }
 
-  const api = { FORMATOS, ESTILOS, POSICOES, FOTO_PADRAO, tamanho, faixaDoClipe, trechosDeFala, segmentos,
+  const api = { FORMATOS, ESTILOS, POSICOES, FONTES_TEXTO, FOTO_PADRAO, tamanho, faixaDoClipe, trechosDeFala, segmentos,
     duracaoTotal, palavrasNoVideo, fontesDeAudio, blocosDeLegenda, ondeEsta };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Edicao = api;

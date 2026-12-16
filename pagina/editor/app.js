@@ -34,6 +34,7 @@
     setaE: '<path d="M15 18l-6-6 6-6"/>',
     setaD: '<path d="M9 18l6-6-6-6"/>',
     voltar: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>',
+    texto: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
     tesoura: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/>',
     copiar: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"/>',
     ampliar: '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
@@ -151,6 +152,7 @@
       legendas: { ativa: true, estilo: "destaque", cor: "#FFD54A", posicao: "embaixo", palavras_por_vez: 3, tamanho: 100, correcoes: {} },
       capa: { tempo: 0.5, texto: "", arquivo: "" },
       publicacao: { titulo: "", legenda: "", redes },
+      textos: [],
       estado: "rascunho", criado_em: agoraTexto(),
     };
   }
@@ -164,6 +166,7 @@
     ed.capa = Object.assign({}, base.capa, ed.capa);
     ed.publicacao = Object.assign({}, base.publicacao, ed.publicacao);
     ed.publicacao.redes = Object.assign({}, base.publicacao.redes, ed.publicacao.redes || {});
+    if (!Array.isArray(ed.textos)) ed.textos = [];
     for (const c of ed.clipes) {
       c.mascara = Object.assign({ forma: "nenhuma", x: 0.08, y: 0.3, w: 0.84, h: 0.4, raio: 40, suave: 6 }, c.mascara || {});
       c.ajuste = Object.assign({}, AJUSTE_PADRAO, c.ajuste || {});
@@ -630,8 +633,10 @@
       if (ev.key === "ArrowRight") { buscar(P.tempo + 1); ev.preventDefault(); }
       if (ev.key === "ArrowLeft") { buscar(P.tempo - 1); ev.preventDefault(); }
     });
+    const camadaTextos = h("div", { class: "camada-textos" });
     const palco = h("div", { class: "palco", style: { width: largura + "px", height: altura + "px" } },
-      canvas, legenda, aviso, h("div", { class: "controles" }, botaoTocar, barra, tempo));
+      canvas, camadaTextos, legenda, aviso, h("div", { class: "controles" }, botaoTocar, barra, tempo));
+    P.camadaTextos = camadaTextos; P.chaveTextos = "";
     Object.assign(P, { canvas, ctx: canvas.getContext("2d"), legenda, aviso, botaoTocar, barra, rotuloTempo: tempo, largura, altura, W, H, escala, palco, cacheVersao: -1, chaveLegenda: "" });
     if (opcoes.mascaraArrastavel) ligarArrastoMascara(canvas);
     cancelAnimationFrame(P.raf);
@@ -885,11 +890,112 @@
     P.barra.setAttribute("aria-valuemax", P.dur.toFixed(1));
     P.barra.setAttribute("aria-valuenow", P.tempo.toFixed(1));
     P.rotuloTempo.textContent = fmtCurto(P.tempo) + " / " + fmtCurto(P.dur);
+    desenharTextos();
     if (UI.cursor && UI.cursor.isConnected && P.ppsTimeline) {
       UI.cursor.style.left = (ROTULO + P.tempo * P.ppsTimeline) + "px";
       if (P.tocando) seguirCursor(false);
     }
     desenharLegenda();
+  }
+
+  // ---------- textos sobre o vídeo (ferramenta Texto) ----------
+  function textoSel() { return (S.ed.textos || []).find((x) => x.id === S.selTexto) || null; }
+
+  /* Aparência de um texto; mesma conta de onefeed/legendas.py (estilos_textos). */
+  function estiloDoTexto(el, x, escala) {
+    const f = E.FONTES_TEXTO[x.fonte] || E.FONTES_TEXTO.negrito;
+    const px = Math.min(P.W, P.H) * (x.tamanho || 80) / 1000 * escala;
+    const fundo = x.fundo || "contorno", cf = x.cor_fundo || "#000000";
+    const c = Math.max(1, px * 0.07);
+    Object.assign(el.style, {
+      fontFamily: `"${f.css}", sans-serif`, fontWeight: String(f.peso), fontSize: px + "px", color: x.cor || "#FFFFFF",
+      lineHeight: String(f.linha || 1.3),
+      textShadow: fundo === "contorno" ? [[c, 0], [-c, 0], [0, c], [0, -c], [c, c], [-c, -c], [c, -c], [-c, c]].map(([a, b]) => `${a}px ${b}px 0 ${cf}`).join(", ")
+        : fundo === "sombra" ? "0 0.06em 0.14em rgba(0,0,0,.65)" : "none",
+    });
+    // caixa: uma por linha, como no vídeo final
+    const span = el.firstChild;
+    if (span && span.style) Object.assign(span.style, fundo === "caixa"
+      ? { background: cf, padding: "0.1em 0.25em", boxDecorationBreak: "clone", webkitBoxDecorationBreak: "clone" }
+      : { background: "transparent", padding: "0" });
+  }
+
+  function animacaoDoTexto(x, t) {
+    const dt = t - x.inicio, resto = x.fim - t;
+    let op = 1, sobe = 0, esc = 1;
+    if (x.animacao === "aparecer" || !x.animacao) op = Math.min(1, dt / 0.3, resto / 0.25);
+    else if (x.animacao === "subir") { op = Math.min(1, dt / 0.2, resto / 0.2); sobe = (1 - Math.min(1, dt / 0.35)) * 0.04 * P.altura; }
+    else if (x.animacao === "pop") {
+      op = Math.min(1, dt / 0.08, resto / 0.2);
+      esc = dt < 0.22 ? 0.4 + 0.7 * (dt / 0.22) : dt < 0.32 ? 1.1 - 0.1 * ((dt - 0.22) / 0.1) : 1;
+    }
+    return { op: Math.max(0, op), sobe, esc };
+  }
+
+  function desenharTextos() {
+    const camada = P.camadaTextos;
+    if (!camada) return;
+    const t = P.tempo, lista = S.ed.textos || [];
+    const visiveis = lista.filter((x) => t >= x.inicio && t < x.fim && (x.texto || "").trim());
+    const chave = [S.versao, P.largura, S.selTexto || "", S.tela, visiveis.map((x) => x.id).join(",")].join("|");
+    if (chave !== P.chaveTextos) {
+      P.chaveTextos = chave;
+      const escala = P.largura / P.W;
+      camada.replaceChildren(...visiveis.map((x) => {
+        const el = h("div", { class: "texto-sobre" + (S.tela !== "editar" ? " estatico" : x.id === S.selTexto ? " sel" : ""), "data-id": x.id }, h("span", {}, x.texto));
+        estiloDoTexto(el, x, escala);
+        if (S.tela === "editar") ligarArrastoTexto(el, x);
+        return el;
+      }));
+    }
+    for (const el of camada.children) {
+      const x = lista.find((y) => y.id === el.dataset.id);
+      if (!x) continue;
+      const a = animacaoDoTexto(x, t);
+      el.style.left = (x.x ?? 0.5) * 100 + "%";
+      el.style.top = (x.y ?? 0.4) * 100 + "%";
+      el.style.opacity = String(a.op);
+      el.style.transform = `translate(-50%, -50%) translateY(${a.sobe}px) scale(${a.esc})`;
+    }
+  }
+
+  function ligarArrastoTexto(el, x) {
+    el.addEventListener("pointerdown", (ev) => {
+      ev.stopPropagation(); ev.preventDefault();
+      if (S.selTexto !== x.id || S.abaDir !== "texto") { S.selTexto = x.id; S.abaDir = "texto"; desenharDireita(); desenharLinhaTempo(); }
+      const caixa = P.camadaTextos.getBoundingClientRect();
+      const x0 = ev.clientX, y0 = ev.clientY, a0 = { x: x.x ?? 0.5, y: x.y ?? 0.4 };
+      let moveu = false;
+      el.setPointerCapture(ev.pointerId);
+      el.onpointermove = (e2) => {
+        const dx = (e2.clientX - x0) / caixa.width, dy = (e2.clientY - y0) / caixa.height;
+        if (Math.abs(dx) + Math.abs(dy) > 0.004) moveu = true;
+        x.x = Math.round(Math.max(0.02, Math.min(0.98, a0.x + dx)) * 1000) / 1000;
+        x.y = Math.round(Math.max(0.02, Math.min(0.98, a0.y + dy)) * 1000) / 1000;
+      };
+      el.onpointerup = () => { el.onpointermove = null; if (moveu) mudou(); };
+    });
+    el.addEventListener("dblclick", () => { const campo = document.getElementById("texto-campo"); if (campo) { campo.focus(); campo.select(); } });
+  }
+
+  function adicionarTexto() {
+    const dur = E.duracaoTotal(S.ed, S.tr);
+    const inicio = Math.round(Math.min(P.tempo, Math.max(0, dur - 0.5)) * 10) / 10;
+    const x = { id: "t" + aleatorio(5), texto: "Seu texto aqui", inicio, fim: Math.round(Math.min(dur || inicio + 3, inicio + 3) * 10) / 10,
+      x: 0.5, y: 0.4, fonte: "negrito", tamanho: 80, cor: "#FFFFFF", fundo: "contorno", cor_fundo: "#000000", animacao: "aparecer" };
+    if (x.fim - x.inicio < 0.5) x.fim = x.inicio + 3;
+    S.ed.textos.push(x);
+    S.selTexto = x.id; S.abaDir = "texto";
+    mudou(); desenharDireita();
+    buscar(inicio + 0.35);
+    setTimeout(() => { const campo = document.getElementById("texto-campo"); if (campo) { campo.focus(); campo.select(); } }, 50);
+  }
+
+  function removerTexto(x) {
+    S.ed.textos = S.ed.textos.filter((y) => y !== x);
+    S.selTexto = null;
+    mudou(); desenharDireita();
+    avisar("Texto apagado. Para trazer de volta, use Desfazer (Ctrl+Z).");
   }
 
   function estiloDaLegenda(el, escalaTexto) {
@@ -1028,7 +1134,9 @@
       if (alvo && alvo.getAttribute && alvo.getAttribute("role") === "slider") return;
       ev.preventDefault();
       buscar(P.tempo + (ev.key === "ArrowRight" ? 1 : -1) * (ev.shiftKey ? 1 : 1 / 30));
-    } else if ((ev.key === "Delete" || ev.key === "Backspace") && c) { ev.preventDefault(); removerClipe(c); }
+    } else if ((ev.key === "Delete" || ev.key === "Backspace") && S.abaDir === "texto" && textoSel()) { ev.preventDefault(); removerTexto(textoSel()); }
+    else if ((ev.key === "Delete" || ev.key === "Backspace") && c) { ev.preventDefault(); removerClipe(c); }
+    else if (ev.key === "t" || ev.key === "T") { ev.preventDefault(); adicionarTexto(); }
     else if ((ev.key === "s" || ev.key === "S") && c) { ev.preventDefault(); dividirNoCursor(c); }
     else if (ev.key === "+" || ev.key === "=") mudarZoom(1.5);
     else if (ev.key === "-") mudarZoom(1 / 1.5);
@@ -1299,12 +1407,13 @@
   // ---------- direita: corte, áudio, máscara, capa ----------
   function desenharDireita() {
     if (!UI.dir || !UI.dir.isConnected) return;
-    const abas = h("div", { class: "abas", role: "tablist" }, ...[["corte", "Corte"], ["ajustar", "Ajustar"], ["audio", "Áudio"], ["mascara", "Máscara"], ["capa", "Capa"]].map(([id, nome]) =>
+    const abas = h("div", { class: "abas", role: "tablist" }, ...[["corte", "Corte"], ["ajustar", "Ajustar"], ["texto", "Texto"], ["audio", "Áudio"], ["mascara", "Máscara"], ["capa", "Capa"]].map(([id, nome]) =>
       h("button", { role: "tab", "aria-selected": String(S.abaDir === id), class: S.abaDir === id ? "ativa" : "", onclick: () => { S.abaDir = id; desenharDireita(); } }, nome)));
     let corpo;
     UI.atualizarAjuste = null;
     if (S.abaDir === "audio") corpo = painelAudio();
     else if (S.abaDir === "ajustar") corpo = painelAjustar();
+    else if (S.abaDir === "texto") corpo = painelTexto();
     else if (S.abaDir === "mascara") corpo = painelMascara();
     else if (S.abaDir === "capa") corpo = painelCapa();
     else corpo = painelCorte();
@@ -1445,6 +1554,61 @@
     UI.atualizarAjuste = () => Object.values(controles).forEach((f) => f());
     UI.atualizarAjuste();
     return h("div", { class: "coluna" }, ...corpo);
+  }
+
+  function painelTexto() {
+    const x = textoSel();
+    const lista = S.ed.textos || [];
+    if (!x) {
+      return h("div", { class: "coluna" },
+        h("h2", {}, "Texto"),
+        h("span", { class: "apagado pequeno" }, "Escreva títulos, preços, chamadas e o que mais quiser por cima do vídeo. Cada texto tem o seu tempo na faixa Textos da linha do tempo."),
+        h("button", { class: "btn principal", onclick: adicionarTexto }, icone("mais", 16, "#fff"), "Adicionar texto"),
+        lista.length ? h("div", { class: "coluna", style: { gap: "6px" } }, h("span", { class: "apagado pequeno" }, "Textos deste vídeo:"),
+          ...lista.map((y) => h("button", { class: "btn", style: { justifyContent: "flex-start", textAlign: "left" },
+            onclick: () => { S.selTexto = y.id; desenharDireita(); desenharLinhaTempo(); buscar(y.inicio + 0.35); } },
+            `${fmt(y.inicio)} · ${(y.texto || "").split("\n")[0].slice(0, 30) || "(vazio)"}`))) : null);
+    }
+    const opcoes = (lista2, atual, aoEscolher, rotular) => h("div", { class: "linha" }, ...lista2.map(([id, nome]) =>
+      h("button", { class: "pilula" + (atual === id ? " ativa" : ""), "aria-pressed": String(atual === id), onclick: () => aoEscolher(id) }, rotular ? rotular(id, nome) : nome)));
+    const cores = (atual, aoEscolher, rotulo) => h("div", { class: "cores" },
+      ...["#FFFFFF", "#000000", "#FFD54A", "#FF7AB6", "#5FD3A0", "#2F63B8", "#83599F"].map((c) =>
+        h("button", { "aria-label": rotulo + " " + c, class: (atual || "").toUpperCase() === c ? "ativa" : "", style: { background: c, borderColor: (atual || "").toUpperCase() === c ? "#C9A8E8" : "#3A3A48" }, onclick: () => aoEscolher(c) })),
+      h("input", { type: "color", value: atual || "#FFFFFF", "aria-label": rotulo + ": outra cor", style: { width: "36px", height: "32px", border: 0, background: "none" }, onchange: (ev) => aoEscolher(ev.target.value.toUpperCase()) }));
+    const mudar = (campo, valor) => { x[campo] = valor; mudou(); desenharDireita(); };
+    const campoTexto = h("textarea", { id: "texto-campo", rows: "3", maxlength: "300", value: x.texto || "", "aria-label": "Texto",
+      oninput: (ev) => { x.texto = ev.target.value; S.versao++; }, onchange: () => mudou() });
+    const fontes = h("div", { class: "fontes-texto" }, ...Object.entries(E.FONTES_TEXTO).map(([id, f]) =>
+      h("button", { class: x.fonte === id ? "ativa" : "", "aria-pressed": String(x.fonte === id), onclick: () => mudar("fonte", id) },
+        h("span", { style: { fontFamily: `"${f.css}", sans-serif`, fontWeight: String(f.peso), fontSize: "20px" } }, "Aa"),
+        h("span", { class: "pequeno apagado" }, f.nome))));
+    return h("div", { class: "coluna" },
+      h("div", { class: "linha", style: { justifyContent: "space-between" } }, h("h2", {}, "Texto"),
+        h("button", { class: "btn vazado", style: { padding: "6px 10px", minHeight: "32px" }, onclick: () => { S.selTexto = null; desenharDireita(); desenharLinhaTempo(); } }, "Ver todos")),
+      h("label", { class: "campo" }, "Escreva (Enter pula linha)", campoTexto),
+      h("span", { class: "apagado pequeno" }, "Na prévia, arraste o texto para mudar o lugar."),
+      h("span", { class: "campo" }, "Fonte"), fontes,
+      deslizante("Tamanho", x.tamanho || 80, 20, 250, 2, (v) => { x.tamanho = v; S.versao++; }, ""),
+      h("span", { class: "campo" }, "Cor da letra"), cores(x.cor, (c) => mudar("cor", c), "Cor da letra"),
+      h("span", { class: "campo" }, "Fundo"),
+      opcoes([["nenhum", "Nenhum"], ["contorno", "Contorno"], ["caixa", "Caixa"], ["sombra", "Sombra"]], x.fundo || "contorno", (v) => mudar("fundo", v)),
+      (x.fundo === "contorno" || x.fundo === "caixa" || !x.fundo) ? cores(x.cor_fundo || "#000000", (c) => mudar("cor_fundo", c), x.fundo === "caixa" ? "Cor da caixa" : "Cor do contorno") : null,
+      h("span", { class: "campo" }, "Animação de entrada"),
+      opcoes([["nenhuma", "Nenhuma"], ["aparecer", "Aparecer"], ["subir", "Subir"], ["pop", "Pop"]], x.animacao || "aparecer", (v) => { mudar("animacao", v); buscar(x.inicio + 0.01); if (!P.tocando) alternarTocar(true); }),
+      h("div", { class: "linha", style: { alignItems: "flex-end", flexWrap: "nowrap" } },
+        campoTempo("Aparece em", x.inicio, (v) => { x.inicio = Math.max(0, Math.min(v, x.fim - 0.2)); mudou(); desenharDireita(); }),
+        h("button", { class: "btn", title: "Usar a posição atual da prévia", onclick: () => { x.inicio = Math.round(Math.min(P.tempo, x.fim - 0.2) * 10) / 10; mudou(); desenharDireita(); } }, "Aqui")),
+      h("div", { class: "linha", style: { alignItems: "flex-end", flexWrap: "nowrap" } },
+        campoTempo("Some em", x.fim, (v) => { x.fim = Math.max(v, x.inicio + 0.2); mudou(); desenharDireita(); }),
+        h("button", { class: "btn", title: "Usar a posição atual da prévia", onclick: () => { x.fim = Math.round(Math.max(P.tempo, x.inicio + 0.2) * 10) / 10; mudou(); desenharDireita(); } }, "Aqui")),
+      h("div", { class: "linha" },
+        h("button", { class: "btn", onclick: () => { x.x = 0.5; mudou(); } }, "Centralizar"),
+        h("button", { class: "btn", onclick: () => {
+          const novo = Object.assign(JSON.parse(JSON.stringify(x)), { id: "t" + aleatorio(5), y: Math.min(0.95, (x.y ?? 0.4) + 0.08) });
+          S.ed.textos.push(novo); S.selTexto = novo.id; mudou(); desenharDireita();
+        } }, icone("copiar", 16), "Duplicar"),
+        h("button", { class: "btn perigo", onclick: () => removerTexto(x) }, icone("lixo", 16), "Apagar")),
+      h("button", { class: "btn", onclick: adicionarTexto }, icone("mais", 16), "Adicionar outro texto"));
   }
 
   function painelAudio() {
@@ -1740,6 +1904,44 @@
       return b;
     });
 
+    // textos: cada um numa "raia" para não ficarem um em cima do outro
+    const raias = [];
+    const textos = [...(S.ed.textos || [])].sort((a, b) => a.inicio - b.inicio);
+    const blocosTexto = textos.map((x) => {
+      let r = raias.findIndex((fim) => fim <= x.inicio + 0.001);
+      if (r < 0) { r = raias.length; raias.push(0); }
+      raias[r] = x.fim;
+      const sel = x.id === S.selTexto;
+      const b = h("div", { class: "bloco-t txt" + (sel ? " sel" : ""), role: "button", tabindex: "0", "aria-label": "Texto " + (x.texto || ""),
+        title: (x.texto || "") + " · arraste para mudar quando aparece",
+        style: { left: px(x.inicio), width: `calc(${px(Math.max(0.1, x.fim - x.inicio))} - 2px)`, top: (r * 26 + 2) + "px", height: "24px", bottom: "auto" } },
+        h("span", { class: "nome-txt" }, "T  " + ((x.texto || "").split("\n")[0] || "(vazio)")));
+      if (sel) b.append(alcaDeTexto(x, "esq", b), alcaDeTexto(x, "dir", b));
+      b.addEventListener("pointerdown", (ev) => {
+        if (ev.target.classList.contains("alca")) return;
+        ev.stopPropagation();
+        const x0 = ev.clientX, i0 = x.inicio, d = x.fim - x.inicio;
+        let moveu = false;
+        b.setPointerCapture(ev.pointerId);
+        b.onpointermove = (e2) => {
+          const dt = (e2.clientX - x0) / pps;
+          if (Math.abs(e2.clientX - x0) > 3) moveu = true;
+          x.inicio = Math.round(Math.max(0, i0 + dt) * 100) / 100;
+          x.fim = Math.round((x.inicio + d) * 100) / 100;
+          b.style.left = px(x.inicio);
+        };
+        b.onpointerup = () => {
+          b.onpointermove = null;
+          if (moveu) { mudou(); }
+          if (S.selTexto !== x.id || S.abaDir !== "texto") { S.selTexto = x.id; S.abaDir = "texto"; desenharDireita(); desenharLinhaTempo(); }
+          if (!moveu) buscar(Math.max(x.inicio + 0.35, Math.min(P.tempo, x.fim - 0.05)));
+        };
+      });
+      b.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { S.selTexto = x.id; S.abaDir = "texto"; desenharDireita(); desenharLinhaTempo(); } });
+      return b;
+    });
+    const alturaTextos = Math.max(1, raias.length) * 26 + 4;
+
     const L = S.ed.legendas;
     const palavras = L.ativa ? E.palavrasNoVideo(S.ed, S.tr) : [];
     const blocosLeg = E.blocosDeLegenda(palavras, L.palavras_por_vez).map((b) =>
@@ -1793,6 +1995,7 @@
     const ferramentas = h("div", { class: "acoes" },
       UI.btDesfazer, UI.btRefazer,
       h("span", { class: "divisor" }),
+      h("button", { class: "btn ferramenta", title: "Pôr um texto no ponto do cursor (T)", onclick: adicionarTexto }, icone("texto", 16), "Texto"),
       h("button", { class: "btn ferramenta", disabled: !c, title: "Dividir o clipe no cursor (S)", onclick: () => c && dividirNoCursor(c) }, icone("tesoura", 16), "Dividir"),
       h("button", { class: "btn ferramenta", disabled: !c, title: "Duplicar o clipe", onclick: () => c && duplicarClipe(c) }, icone("copiar", 16), "Duplicar"),
       h("button", { class: "btn ferramenta perigo", disabled: !c, title: "Apagar o clipe (Delete)", onclick: () => c && removerClipe(c) }, icone("lixo", 16), "Apagar"),
@@ -1809,10 +2012,13 @@
       h("div", { class: "pista" }, h("span", { class: "rotulo" }), regua),
       UI.cursor,
       pista("Vídeo", "alta", blocosClipes),
+      pista("Textos", "textos", blocosTexto.length ? blocosTexto : h("button", { class: "vazio-txt", onclick: (ev) => { ev.stopPropagation(); adicionarTexto(); } }, "+ clique para pôr um texto")),
       pista("Legendas", "", blocosLeg.length ? blocosLeg : (L.ativa && dur ? h("span", { class: "apagado pequeno", style: { padding: "9px", position: "sticky", left: "0" } }, S.tr ? "sem fala detectada" : "a fala é detectada na etapa Legendas") : null)),
       pista("Narração", "", narr),
       pista("Trilha", "", trilha));
     UI.pistas.append(dentro);
+    const faixaTextos = dentro.querySelector(".faixa.textos");
+    if (faixaTextos) faixaTextos.style.height = alturaTextos + "px";
     UI.pistas.addEventListener("wheel", (ev) => {
       if (!(ev.ctrlKey || ev.metaKey)) return;
       ev.preventDefault();
@@ -1822,6 +2028,25 @@
     UI.pistas.scrollLeft = rolagem;
     atualizarBotoesHistorico();
     if (P.dur) UI.cursor.style.left = (ROTULO + P.tempo * pps) + "px";
+  }
+
+  function alcaDeTexto(x, lado, bloco) {
+    const a = h("span", { class: "alca " + lado, "aria-hidden": "true", title: lado === "esq" ? "Arraste para mudar quando aparece" : "Arraste para mudar quando some" });
+    a.addEventListener("pointerdown", (ev) => {
+      ev.stopPropagation(); ev.preventDefault();
+      const x0 = ev.clientX, i0 = x.inicio, f0 = x.fim, pps = P.ppsTimeline || 50;
+      a.setPointerCapture(ev.pointerId);
+      a.onpointermove = (e2) => {
+        const dt = (e2.clientX - x0) / pps;
+        if (lado === "esq") x.inicio = Math.round(Math.max(0, Math.min(f0 - 0.2, i0 + dt)) * 100) / 100;
+        else x.fim = Math.round(Math.max(i0 + 0.2, f0 + dt) * 100) / 100;
+        bloco.style.left = Math.round(x.inicio * pps) + "px";
+        bloco.style.width = Math.max(6, (x.fim - x.inicio) * pps - 2) + "px";
+        buscar(lado === "esq" ? x.inicio + 0.01 : x.fim - 0.05);
+      };
+      a.onpointerup = () => { a.onpointermove = null; mudou(); desenharDireita(); };
+    });
+    return a;
   }
 
   function alcaDeCorte(c, lado, bloco) {

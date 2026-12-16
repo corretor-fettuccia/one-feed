@@ -307,13 +307,14 @@ def renderizar(edicao_dados, transcricao, arquivos, trilha, pasta, destino, capa
     # legendas: a fala do vídeo + a narração
     leg_cfg = edicao_dados.get("legendas") or {}
     arq_ass = None
+    palavras = []
     if leg_cfg.get("ativa"):
         palavras = ed.palavras_no_video(edicao_dados, transcricao) + [
             w for w in palavras_narr if w["i"] < duracao]
         palavras.sort(key=lambda w: w["i"])
-        if palavras:
-            arq_ass = pasta / "legendas.ass"
-            arq_ass.write_text(legendas.gerar_ass(edicao_dados, palavras), encoding="utf-8")
+    if palavras or legendas.tem_textos(edicao_dados):
+        arq_ass = pasta / "legendas.ass"
+        arq_ass.write_text(legendas.gerar_ass(edicao_dados, palavras), encoding="utf-8")
 
     entradas, filtros = ["-i", emendado], []
     voz = "[0:a]"
