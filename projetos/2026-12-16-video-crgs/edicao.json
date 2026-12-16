@@ -38,7 +38,7 @@
     }
   ],
   "audio": {
-    "original": 100,
+    "original": 150,
     "trilha": {
       "volume": 100,
       "abaixar_na_fala": true,
