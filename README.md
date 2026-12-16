@@ -67,6 +67,7 @@ workflow **Preparar páginas de downloads**.
 - `publicar.py`: publica cada item do plano na sua rede e anota o resultado.
 - `onefeed/projetos.py`: leitura dos projetos e das datas (fuso de Brasília).
 - `onefeed/redes/`: Meta (Facebook e Instagram), YouTube, TikTok e LinkedIn.
+- `testar.py` e **Actions > Testar conexões**: confere as chaves de cada rede sem publicar nada.
 - `config.json`: `max_por_execucao` (publicações por rodada) e `tentativas`.
 
 Testes: `python -m unittest discover -s tests`.
