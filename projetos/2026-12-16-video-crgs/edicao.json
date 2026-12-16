@@ -27,7 +27,15 @@
   ],
   "audio": {
     "original": 100,
-    "trilha": null,
+    "trilha": {
+      "volume": 60,
+      "abaixar_na_fala": true,
+      "fonte": "envio",
+      "arquivo": "boas-festas-8xr.mp4",
+      "titulo": "BOAS.FESTAS",
+      "autor": "",
+      "licenca": ""
+    },
     "narracao": {
       "ativa": true,
       "fonte": "gravacao",
@@ -89,5 +97,5 @@
   },
   "estado": "rascunho",
   "criado_em": "2026-12-16 13:52",
-  "atualizado_em": "2026-12-16 13:57"
+  "atualizado_em": "2026-12-16 13:58"
 }
