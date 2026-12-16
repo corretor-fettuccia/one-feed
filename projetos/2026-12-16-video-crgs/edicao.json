@@ -35,6 +35,38 @@
         "saturacao": 1
       },
       "volume": 100
+    },
+    {
+      "id": "c7d9pv",
+      "arquivo": "c7d9pv.mp4",
+      "tipo": "video",
+      "nome": "BOAS.FESTAS",
+      "duracao": 17.984,
+      "inicio": 0,
+      "fim": 17.984,
+      "velocidade": 1,
+      "remover_silencios": false,
+      "mascara": {
+        "forma": "nenhuma",
+        "x": 0.08,
+        "y": 0.3,
+        "w": 0.84,
+        "h": 0.4,
+        "raio": 40,
+        "suave": 6
+      },
+      "ajuste": {
+        "modo": "preencher",
+        "zoom": 1,
+        "x": 0,
+        "y": 0,
+        "girar": 0,
+        "espelhar": false,
+        "brilho": 0,
+        "contraste": 1,
+        "saturacao": 1
+      },
+      "volume": 100
     }
   ],
   "audio": {
