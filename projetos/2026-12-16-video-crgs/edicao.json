@@ -3,7 +3,28 @@
   "id": "2026-12-16-video-crgs",
   "titulo": "Novo vídeo",
   "formato": "9:16",
-  "clipes": [],
+  "clipes": [
+    {
+      "id": "cfeugc",
+      "arquivo": "cfeugc.webp",
+      "tipo": "foto",
+      "nome": "Foto-Corporativa",
+      "duracao": 3,
+      "inicio": 0,
+      "fim": 3,
+      "velocidade": 1,
+      "remover_silencios": false,
+      "mascara": {
+        "forma": "nenhuma",
+        "x": 0.08,
+        "y": 0.3,
+        "w": 0.84,
+        "h": 0.4,
+        "raio": 40,
+        "suave": 6
+      }
+    }
+  ],
   "audio": {
     "original": 100,
     "trilha": null,
@@ -68,5 +89,5 @@
   },
   "estado": "rascunho",
   "criado_em": "2026-12-16 13:52",
-  "atualizado_em": "2026-12-16 13:52"
+  "atualizado_em": "2026-12-16 13:53"
 }
