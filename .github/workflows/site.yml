@@ -32,9 +32,18 @@ jobs:
           path: site
       - name: Publicar no GitHub Pages
         id: pages
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      # o GitHub às vezes não acha o pacote do site na 1ª tentativa
+      - name: Aguardar antes da 2ª tentativa
+        if: steps.pages.outcome == 'failure'
+        run: sleep 30
+      - name: Publicar no GitHub Pages (2ª tentativa)
+        id: pages2
+        if: steps.pages.outcome == 'failure'
         uses: actions/deploy-pages@v4
       - name: Mostrar o endereço
         run: |
-          url="${{ steps.pages.outputs.page_url }}"
+          url="${{ steps.pages.outputs.page_url || steps.pages2.outputs.page_url }}"
           echo "## Site no ar" >> "$GITHUB_STEP_SUMMARY"
           echo "Editor: ${url%/}/editor/" >> "$GITHUB_STEP_SUMMARY"
