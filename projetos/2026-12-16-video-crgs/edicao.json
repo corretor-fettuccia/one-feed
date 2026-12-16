@@ -103,6 +103,26 @@
         "raio": 40,
         "suave": 6
       }
+    },
+    {
+      "id": "ct3tpr",
+      "arquivo": "ct3tpr.webp",
+      "tipo": "foto",
+      "nome": "11b5ef5b-9542-4fb3-bc2d-32a5e4d519c8",
+      "duracao": 3,
+      "inicio": 0,
+      "fim": 3,
+      "velocidade": 1,
+      "remover_silencios": false,
+      "mascara": {
+        "forma": "nenhuma",
+        "x": 0.08,
+        "y": 0.3,
+        "w": 0.84,
+        "h": 0.4,
+        "raio": 40,
+        "suave": 6
+      }
     }
   ],
   "audio": {
@@ -177,5 +197,5 @@
   },
   "estado": "rascunho",
   "criado_em": "2026-12-16 13:52",
-  "atualizado_em": "2026-12-16 14:00"
+  "atualizado_em": "2026-12-16 14:01"
 }
