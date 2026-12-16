@@ -8,3 +8,7 @@ cp pagina/conectar.html site/conectar/index.html
 cp pagina/termos.html site/termos/index.html
 cp pagina/privacidade.html site/privacidade/index.html
 cp -r pagina/editor/. site/editor/
+# Cada publicação muda o endereço dos arquivos do editor (?v=<commit>), para o navegador
+# nunca ficar com uma versão antiga guardada.
+versao="$(git rev-parse --short HEAD 2>/dev/null || date +%s)"
+sed -i -E "s#(src|href)=\"(edicao\.js|github\.js|app\.js|estilo\.css)\"#\1=\"\2?v=${versao}\"#g" site/editor/index.html

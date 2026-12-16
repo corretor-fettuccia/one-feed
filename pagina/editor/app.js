@@ -471,6 +471,7 @@
     }
 
     montar(h("header", { class: "topo" }, h("div", { style: { flex: "1 1 200px" } }, logo()),
+      h("span", { class: "pequeno apagado", title: "Versão do editor" }, "versão " + VERSAO),
       h("a", { class: "pequeno", href: "#/config" }, "Chave de acesso"),
       h("a", { class: "btn principal", href: "#/novo" }, icone("mais", 16, "#fff"), "Novo vídeo")),
     h("main", { class: "lista" },
@@ -2218,6 +2219,8 @@
     terminarMontagem();
   }
 
+  // versão carregada (aparece em Meus vídeos), para saber se o navegador pegou a mais nova
+  const VERSAO = ((document.currentScript && document.currentScript.src.match(/[?&]v=([a-z0-9]+)/)) || [, "local"])[1];
   // para diagnóstico no console do navegador (não contém a chave de acesso)
   window.__onefeed = { S, P };
 
