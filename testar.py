@@ -1,7 +1,7 @@
 """Testa as chaves de cada rede sem publicar nada: só leituras.
 
 Mostra, para cada rede, se as chaves estão nos Secrets e se a rede aceita a conexão.
-O TikTok não é testado de verdade porque cada teste trocaria a chave dele; só confere se ela existe.
+No TikTok, renova a chave e guarda a nova nos Secrets, como acontece antes de cada publicação.
 """
 
 import os
@@ -76,7 +76,21 @@ def testar_youtube():
 def testar_tiktok():
     if not tiktok.configurado():
         return [(None, "TikTok: ainda sem chaves")]
-    return [(True, "TikTok: chaves presentes (não testadas, para não trocar a chave)")]
+    # Renova a chave e guarda a nova com o SECRETS_TOKEN (é o mesmo caminho de cada publicação).
+    try:
+        acesso = tiktok._access_token()
+    except RuntimeError as e:
+        return [(False, str(e))]
+    linhas = [(True, "TikTok: chave renovada e guardada nos Secrets (SECRETS_TOKEN funcionando)")]
+    r = requests.post(f"{tiktok.API}/post/publish/creator_info/query/", timeout=60,
+                      headers={"Authorization": f"Bearer {acesso}", "Content-Type": "application/json; charset=UTF-8"})
+    dados = (r.json() if r.content else {}).get("data") or {}
+    if r.ok and dados.get("creator_username"):
+        opcoes = ", ".join(dados.get("privacy_level_options") or []) or "nenhuma"
+        linhas.append((True, f"TikTok: @{dados['creator_username']} acessível (privacidade permitida: {opcoes})"))
+    else:
+        linhas.append((None, f"TikTok: publicação direta ainda não liberada; os vídeos vão como rascunho (HTTP {r.status_code})"))
+    return linhas
 
 
 def testar_linkedin():
