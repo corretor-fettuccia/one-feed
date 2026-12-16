@@ -29,8 +29,8 @@
     "original": 100,
     "trilha": null,
     "narracao": {
-      "ativa": false,
-      "fonte": "tts",
+      "ativa": true,
+      "fonte": "gravacao",
       "texto": "",
       "voz": "pt-BR-FranciscaNeural",
       "volume": 100,
