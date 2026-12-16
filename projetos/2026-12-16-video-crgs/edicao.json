@@ -28,7 +28,7 @@
   "audio": {
     "original": 100,
     "trilha": {
-      "volume": 60,
+      "volume": 100,
       "abaixar_na_fala": true,
       "fonte": "envio",
       "arquivo": "boas-festas-8xr.mp4",
@@ -97,5 +97,5 @@
   },
   "estado": "rascunho",
   "criado_em": "2026-12-16 13:52",
-  "atualizado_em": "2026-12-16 13:58"
+  "atualizado_em": "2026-12-16 13:59"
 }
