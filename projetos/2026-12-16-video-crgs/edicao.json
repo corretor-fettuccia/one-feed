@@ -91,7 +91,7 @@
       "youtube": {
         "ativa": true,
         "quando": "",
-        "agora": false,
+        "agora": true,
         "legenda": ""
       },
       "tiktok": {
@@ -108,7 +108,8 @@
       }
     }
   },
-  "estado": "rascunho",
+  "estado": "montando",
   "criado_em": "2026-12-16 13:52",
-  "atualizado_em": "2026-12-16 14:58"
+  "atualizado_em": "2026-12-16 14:59",
+  "montagem_pedida_em": "2026-12-16T17:59:03.659Z"
 }
