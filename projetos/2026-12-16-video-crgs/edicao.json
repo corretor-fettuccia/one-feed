@@ -29,6 +29,7 @@
         "x": -0.181,
         "y": 0.054,
         "girar": 0,
+        "rot": 0,
         "espelhar": false,
         "brilho": -0.11,
         "contraste": 1.07,
@@ -60,7 +61,7 @@
   },
   "legendas": {
     "ativa": true,
-    "estilo": "destaque",
+    "estilo": "caixa",
     "cor": "#FFD54A",
     "posicao": "embaixo",
     "palavras_por_vez": 3,
@@ -110,7 +111,7 @@
   },
   "estado": "agendado",
   "criado_em": "2026-12-16 13:52",
-  "atualizado_em": "2026-12-16 18:54",
+  "atualizado_em": "2026-12-16 20:55",
   "montagem_pedida_em": "2026-12-16T17:59:03.659Z",
   "renderizado_em": "2026-12-16 15:00",
   "duracao_final": 16.2,
@@ -129,5 +130,6 @@
       "cor_fundo": "#000000",
       "animacao": "aparecer"
     }
-  ]
+  ],
+  "adesivos": []
 }
