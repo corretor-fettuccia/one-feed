@@ -1,0 +1,20 @@
+{
+  "titulo": "Ano desafiador foi 2026",
+  "legenda": "O ano dos nervos a flor da pele foi 2026!",
+  "video": "2026-12-16-video-crgs.mp4",
+  "capa": "2026-12-16-video-crgs-capa.jpg",
+  "criado_em": "2026-12-16 15:00",
+  "editor": true,
+  "publicacoes": [
+    {
+      "rede": "facebook",
+      "quando": "2026-12-16 14:59",
+      "status": "agendado"
+    },
+    {
+      "rede": "youtube",
+      "quando": "2026-12-16 14:59",
+      "status": "agendado"
+    }
+  ]
+}
