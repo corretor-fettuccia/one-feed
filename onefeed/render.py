@@ -88,12 +88,63 @@ def _atempo(vel):
     return f",atempo={vel:.4f}"  # velocidade fica entre 0.5 e 2, dentro do que um atempo aceita
 
 
+AJUSTE_PADRAO = {"modo": "preencher", "zoom": 1.0, "x": 0.0, "y": 0.0, "girar": 0, "espelhar": False,
+                 "brilho": 0.0, "contraste": 1.0, "saturacao": 1.0}
+
+
+def ajuste_do_clipe(clipe):
+    """Enquadramento e cor do clipe (aba Ajustar do editor). Valores fora da faixa são limitados."""
+    a = dict(AJUSTE_PADRAO, **(clipe.get("ajuste") or {}))
+    a["zoom"] = min(4.0, max(0.3, float(a["zoom"])))
+    a["x"], a["y"] = (min(1.5, max(-1.5, float(a[k]))) for k in ("x", "y"))
+    a["girar"] = int(a["girar"]) % 360 // 90 * 90
+    a["brilho"] = min(0.5, max(-0.5, float(a["brilho"])))
+    a["contraste"] = min(2.0, max(0.3, float(a["contraste"])))
+    a["saturacao"] = min(2.5, max(0.0, float(a["saturacao"])))
+    return a
+
+
+def _orientar(a):
+    """Filtros de giro, espelho e cor (aplicados antes do enquadramento)."""
+    f = {90: ["transpose=1"], 180: ["hflip", "vflip"], 270: ["transpose=2"]}.get(a["girar"], [])
+    if a["espelhar"]:
+        f.append("hflip")
+    if (a["brilho"], a["contraste"], a["saturacao"]) != (0.0, 1.0, 1.0):
+        f.append(f"eq=brightness={a['brilho']:.3f}:contrast={a['contraste']:.3f}:saturation={a['saturacao']:.3f}")
+    return f
+
+
+def _padrao(a):
+    return a["modo"] == "preencher" and abs(a["zoom"] - 1) < 1e-3 and abs(a["x"]) < 1e-3 and abs(a["y"]) < 1e-3
+
+
+def _enquadrar(entrada, saida, W, H, a, n):
+    """Encaixa a imagem numa área W x H com o zoom e a posição do editor. O que sobrar vira fundo desfocado.
+    Mesma conta da prévia (pagina/editor/app.js, desenharConteudo): escala base = cobrir (preencher) ou
+    caber, vezes o zoom; centro deslocado em x*W e y*H."""
+    if _padrao(a):
+        return [f"{entrada}{_cobrir(W, H)}{saida}"]
+    base = "max" if a["modo"] == "preencher" else "min"
+    z = a["zoom"]
+    escala = f"{base}({W}/iw\\,{H}/ih)*{z:.4f}"
+    return [
+        f"{entrada}split[e{n}a][e{n}b]",
+        f"[e{n}a]{_cobrir(max(2, W // 4 * 2), max(2, H // 4 * 2))},gblur=sigma=14,eq=brightness=-0.12,scale={W}:{H},setsar=1[bg{n}]",
+        f"[e{n}b]scale=w='trunc(iw*{escala}/2)*2':h='trunc(ih*{escala}/2)*2',setsar=1[fg{n}]",
+        f"[bg{n}][fg{n}]overlay=x='({W}-overlay_w)/2+{a['x'] * W:.1f}':y='({H}-overlay_h)/2+{a['y'] * H:.1f}'"
+        f":shortest=1,format=yuv420p{saida}",
+    ]
+
+
 def renderizar_trecho(seg, origem, pasta, n, largura, altura, volume_original):
     clipe = seg["clipe"]
     foto = clipe.get("tipo") == "foto"
     dur = seg["saida_fim"] - seg["saida_ini"]
     mascara = clipe.get("mascara") or {}
     forma = mascara.get("forma") or "nenhuma"
+    if forma == "pessoa":
+        forma = "nenhuma"  # ainda não existe: fica sem máscara
+    ajuste = ajuste_do_clipe(clipe)
     saida = pasta / f"trecho-{n:03d}.mp4"
 
     entradas = []
@@ -104,9 +155,13 @@ def renderizar_trecho(seg, origem, pasta, n, largura, altura, volume_original):
         entradas += ["-i", origem]
         base = (f"[0:v]trim=start={seg['ini']:.3f}:end={seg['fim']:.3f},setpts=(PTS-STARTPTS)/{seg['vel']:.4f},"
                 f"fps={FPS},format=yuv420p")
+    orientar = _orientar(ajuste)
+    if orientar:
+        base += "," + ",".join(orientar)
     filtros = []
     if forma == "nenhuma":
-        filtros.append(f"{base},{_cobrir(largura, altura)}[v]")
+        filtros.append(f"{base}[src]")
+        filtros += _enquadrar("[src]", "[v]", largura, altura, ajuste, "t")
     else:
         x, y, W, H = _caixa(mascara, largura, altura)
         arq_mascara = pasta / f"mascara-{n:03d}.png"
@@ -116,10 +171,10 @@ def renderizar_trecho(seg, origem, pasta, n, largura, altura, volume_original):
             f"{base},split[a][b]",
             f"[a]{_cobrir(largura // 4 * 2, altura // 4 * 2)},gblur=sigma=18,eq=brightness=-0.12,"
             f"scale={largura}:{altura}[fundo]",
-            f"[b]{_cobrir(W, H)},format=yuva420p[frente]",
-            "[1:v]format=gray[alfa]",
-            "[frente][alfa]alphamerge[recorte]",
         ]
+        filtros += _enquadrar("[b]", "[caixa]", W, H, ajuste, "m")
+        filtros += ["[caixa]format=yuva420p[frente]", "[1:v]format=gray[alfa]",
+                    "[frente][alfa]alphamerge[recorte]"]
         if forma == "moldura":
             arq_moldura = pasta / f"moldura-{n:03d}.png"
             desenhar_moldura(mascara, W, H, arq_moldura)
@@ -129,7 +184,7 @@ def renderizar_trecho(seg, origem, pasta, n, largura, altura, volume_original):
         else:
             filtros.append(f"[fundo][recorte]overlay={x}:{y}:shortest=1,format=yuv420p[v]")
 
-    vol = max(0.0, float(volume_original)) / 100
+    vol = max(0.0, float(volume_original)) / 100 * max(0.0, float(clipe.get("volume", 100))) / 100
     if not foto and tem_audio(origem):
         filtros.append(f"[0:a]atrim=start={seg['ini']:.3f}:end={seg['fim']:.3f},asetpts=PTS-STARTPTS"
                        f"{_atempo(seg['vel'])},aresample=48000,aformat=channel_layouts=stereo,volume={vol:.3f}[a]")
