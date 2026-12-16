@@ -43,7 +43,7 @@ input[type=checkbox] { accent-color: var(--roxo-forte); width: 16px; height: 16p
 .pilula.ativa { background: var(--roxo-fundo); border-color: var(--roxo-fundo); color: var(--texto); font-weight: 600; }
 .abas { display: flex; gap: 4px; background: var(--campo); border-radius: 10px; padding: 4px; }
 .abas { flex-wrap: wrap; }
-.abas button { flex: 1 1 auto; padding: 8px 8px; font-size: 13px; border: 0; border-radius: 8px; background: transparent; color: var(--apagado); min-height: 36px; }
+.abas button { flex: 1 1 auto; padding: 7px 7px; font-size: 12.5px; border: 0; border-radius: 8px; background: transparent; color: var(--apagado); min-height: 36px; }
 .abas button.ativa { background: var(--roxo-fundo); color: var(--texto); font-weight: 600; }
 
 /* topo */
@@ -117,13 +117,18 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .bloco-t.leg { background: #2F63B8; }
 .bloco-t.txt { background: #B04A7A; cursor: grab; touch-action: none; }
 .bloco-t.txt.sel { outline: 2px solid #FFD54A; outline-offset: -2px; z-index: 2; }
+.bloco-t.txt.gif { background: #1F7A7A; }
+.bloco-t .mini-gif { height: 20px; width: 20px; object-fit: contain; flex: none; pointer-events: none; }
+.ponto-chave { position: absolute; top: 50%; width: 11px; height: 11px; margin: -6px 0 0 -6px; background: #FFD54A; border: 1px solid #14141B; transform: rotate(45deg); z-index: 4; cursor: pointer; }
+.ponto-chave:hover { background: #fff; }
 .bloco-t.txt .nome-txt { overflow: hidden; text-overflow: ellipsis; pointer-events: none; padding-left: 4px; }
 .vazio-txt { position: sticky; left: 0; background: none; border: 0; color: var(--apagado); font-size: 12px; padding: 7px 9px; }
 .vazio-txt:hover { color: var(--roxo-claro); }
 .camada-textos { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .camada-textos .texto-sobre { pointer-events: auto; }
 .camada-textos .texto-sobre.estatico { pointer-events: none; cursor: default; }
-.texto-sobre { position: absolute; white-space: pre-wrap; text-align: center; line-height: 1.15; cursor: move; user-select: none; touch-action: none; max-width: 94%; }
+.texto-sobre { position: absolute; white-space: pre; text-align: center; line-height: 1.15; cursor: move; user-select: none; touch-action: none; transform-origin: 50% 50%; }
+.gif-sobre img { pointer-events: none; }
 .texto-sobre.sel { outline: 2px dashed #C9A8E8; outline-offset: 6px; }
 .fontes-texto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .fontes-texto button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 10px; border: 1px solid var(--linha); background: var(--campo); color: var(--texto); }

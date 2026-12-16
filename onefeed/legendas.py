@@ -97,10 +97,8 @@ def gerar_ass(edicao_dados, palavras):
         "MarginR, MarginV, Encoding",
         f"Style: Leg,{est['fonte']},{tam},&H00FFFFFF,&H00FFFFFF,{cor_contorno},{cor_fundo},0,0,0,0,100,100,0,0,"
         f"{borda},{contorno},{sombra},{alin},{round(largura * 0.08)},{round(largura * 0.08)},{margem_v},1",
-        *estilos_textos(edicao_dados),
         "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
     ]
-    linhas += textos_ass(edicao_dados)
     cor_d = cor_ass(destaque)
     for bloco in ed.blocos_de_legenda(palavras, cfg.get("palavras_por_vez", 3)):
         textos = [_limpo(w["t"].upper() if est["caixa_alta"] else w["t"]) for w in bloco["palavras"]]
@@ -113,67 +111,3 @@ def gerar_ass(edicao_dados, palavras):
             partes = [(f"{{\\c{cor_d}&}}{t}{{\\c&H00FFFFFF&}}" if k == n else t) for k, t in enumerate(textos)]
             linhas.append(f"Dialogue: 0,{_tempo(ini)},{_tempo(fim)},Leg,,0,0,0,,{' '.join(partes)}")
     return "\n".join(linhas) + "\n"
-
-
-# ---------- textos (ferramenta Texto do editor) ----------
-
-def _textos(edicao_dados):
-    largura, altura = ed.tamanho(edicao_dados)
-    total = ed.duracao_total(edicao_dados)
-    saida = []
-    for n, t in enumerate(edicao_dados.get("textos") or []):
-        texto = (t.get("texto") or "").strip()
-        ini, fim = float(t.get("inicio", 0)), float(t.get("fim", 0))
-        fim = min(fim, total) if total else fim
-        if not texto or fim - ini < 0.05:
-            continue
-        saida.append((n, t, texto, ini, fim))
-    return saida
-
-
-def estilos_textos(edicao_dados):
-    largura, altura = ed.tamanho(edicao_dados)
-    base = min(largura, altura)
-    linhas = []
-    for n, t, _texto, _i, _f in _textos(edicao_dados):
-        fonte, _arq = FONTES_TEXTO.get(t.get("fonte") or "negrito", FONTES_TEXTO["negrito"])
-        px = base * max(20, min(300, float(t.get("tamanho", 80)))) / 1000
-        tam = round(px * fator(fonte))
-        cor = cor_ass(t.get("cor") or "#FFFFFF")
-        fundo = t.get("fundo") or "contorno"
-        cor_fundo = cor_ass(t.get("cor_fundo") or "#000000")
-        if fundo == "caixa":
-            borda, contorno, sombra, c_cont, c_som = 3, max(6, round(px * 0.25)), 0, cor_fundo, "&H00000000"
-        elif fundo == "contorno":
-            borda, contorno, sombra, c_cont, c_som = 1, max(2, round(px * 0.07)), 0, cor_fundo, "&H00000000"
-        elif fundo == "sombra":
-            borda, contorno, sombra, c_cont, c_som = 1, 0, max(2, round(px * 0.06)), "&H00000000", "&H64000000"
-        else:
-            borda, contorno, sombra, c_cont, c_som = 1, 0, 0, "&H00000000", "&H00000000"
-        linhas.append(f"Style: T{n},{fonte},{tam},{cor},{cor},{c_cont},{c_som},0,0,0,0,100,100,0,0,"
-                      f"{borda},{contorno},{sombra},5,0,0,0,1")
-    return linhas
-
-
-def textos_ass(edicao_dados):
-    largura, altura = ed.tamanho(edicao_dados)
-    linhas = []
-    for n, t, texto, ini, fim in _textos(edicao_dados):
-        x = round(float(t.get("x", 0.5)) * largura)
-        y = round(float(t.get("y", 0.4)) * altura)
-        anim = t.get("animacao") or "aparecer"
-        if anim == "subir":
-            tags = f"\\an5\\move({x},{y + round(altura * 0.04)},{x},{y},0,350)\\fad(200,200)"
-        elif anim == "pop":
-            tags = f"\\an5\\pos({x},{y})\\fscx40\\fscy40\\t(0,220,\\fscx110\\fscy110)\\t(220,320,\\fscx100\\fscy100)\\fad(80,200)"
-        elif anim == "aparecer":
-            tags = f"\\an5\\pos({x},{y})\\fad(300,250)"
-        else:
-            tags = f"\\an5\\pos({x},{y})"
-        corpo = "\\N".join(_limpo(l) for l in texto.splitlines())
-        linhas.append(f"Dialogue: 1,{_tempo(ini)},{_tempo(fim)},T{n},,0,0,0,,{{{tags}}}{corpo}")
-    return linhas
-
-
-def tem_textos(edicao_dados):
-    return bool(_textos(edicao_dados))

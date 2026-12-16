@@ -11,6 +11,11 @@ Abra **https://corretor-fettuccia.github.io/one-feed/editor/**. São três etapa
 1. **Editar:** adicione vídeos e fotos, corte, mude a ordem (arrastando na linha do tempo), a velocidade,
    aplique máscaras, escolha uma música grátis (Openverse, licença livre para uso comercial) ou envie a sua,
    ponha narração (voz sintética ou a sua gravada) e escolha a capa.
+   Também dá para pôr **textos** (fontes, cores, contorno/caixa/sombra, efeitos de entrada, saída e contínuos,
+   como máquina de escrever, deslizar, pop, pulsar e balançar) e **GIFs/adesivos** por cima do vídeo, e criar
+   **animações com pontos (keyframes)**: marque pontos no tempo e o clipe, o texto ou o GIF se move, cresce,
+   gira ou some entre eles. As contas ficam em `onefeed/animacao.py` e `pagina/editor/edicao.js`
+   (`tests/test_animacao.py` confere que dão o mesmo resultado); `onefeed/camadas.py` desenha textos e GIFs.
 2. **Legendas:** o One Feed ouve os clipes, escreve o que você falou (palavra por palavra) e você corrige o
    que precisar. Escolha o estilo das letras, a cor do destaque, a posição e o tamanho.
 3. **Publicar:** título, legenda do post, e para cada rede o seu horário (ou "assim que ficar pronto") e,

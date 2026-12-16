@@ -145,9 +145,13 @@ def main(args):
                 transcricao = atual
                 (pasta / "transcricao.json").write_text(json.dumps(transcricao, ensure_ascii=False, indent=1) + "\n",
                                                        encoding="utf-8")
+        adesivos = {}
+        for a in edicao.get("adesivos") or []:
+            if a.get("arquivo") and a["arquivo"] not in adesivos:
+                adesivos[a["arquivo"]] = envios.do_projeto(projeto, a["arquivo"], tmp / f"adesivo-{a['arquivo']}")
         video, capa = tmp / f"{projeto}.mp4", tmp / f"{projeto}-capa.jpg"
         info = render.renderizar(edicao, transcricao, arquivos, trilha, tmp / "trabalho", video, capa, capa_enviada,
-                                 narracao_gravada=gravada)
+                                 narracao_gravada=gravada, adesivos=adesivos)
         if sem_enviar:
             Path("saida").mkdir(exist_ok=True)
             shutil.copy(video, "saida")

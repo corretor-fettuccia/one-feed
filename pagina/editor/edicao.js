@@ -152,6 +152,81 @@
     });
   }
 
+  // ---------- animação: mesmas contas de onefeed/animacao.py ----------
+  const PROPS_CAMADA = { x: 0.5, y: 0.4, escala: 1, rot: 0, opacidade: 1 };
+  const PROPS_CLIPE = { zoom: 1, x: 0, y: 0, rot: 0 };
+  const DUR_ENTRADA = 0.4, DUR_SAIDA = 0.35;
+  const lim = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const suave = (p) => { p = lim(p); return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; };
+  const saiRapido = (p) => { p = lim(p); return 1 - Math.pow(1 - p, 3); };
+
+  function valorChave(chaves, prop, t, padrao) {
+    const pontos = (chaves || []).filter((c) => prop in c).sort((a, b) => a.t - b.t);
+    if (!pontos.length) return padrao;
+    if (t <= pontos[0].t) return +pontos[0][prop];
+    if (t >= pontos[pontos.length - 1].t) return +pontos[pontos.length - 1][prop];
+    for (let i = 0; i + 1 < pontos.length; i++) {
+      const a = pontos[i], b = pontos[i + 1];
+      if (a.t <= t && t <= b.t) {
+        const vao = b.t - a.t;
+        const p = vao > 1e-6 ? suave((t - a.t) / vao) : 1;
+        return +a[prop] + (+b[prop] - +a[prop]) * p;
+      }
+    }
+    return +pontos[pontos.length - 1][prop];
+  }
+
+  function efeitos(c, t) {
+    const ini = +(c.inicio || 0), fim = +(c.fim || 0);
+    const dt = t - ini, resto = fim - t, dur = Math.max(0.05, fim - ini);
+    const legado = { aparecer: "aparecer", subir: "subir", pop: "pop", nenhuma: "nenhuma" };
+    const entrada = c.entrada || legado[c.animacao || ""] || "aparecer";
+    const saida = c.saida || "nenhuma", continuo = c.continuo || "nenhum";
+    let op = 1, dx = 0, dy = 0, esc = 1, rot = 0, letras = 1;
+    const p = lim(dt / DUR_ENTRADA), e = saiRapido(p);
+    if (["aparecer", "subir", "descer", "esquerda", "direita", "zoom"].includes(entrada)) op *= p;
+    if (entrada === "subir") dy += (1 - e) * 0.05;
+    else if (entrada === "descer") dy -= (1 - e) * 0.05;
+    else if (entrada === "esquerda") dx -= (1 - e) * 0.3;
+    else if (entrada === "direita") dx += (1 - e) * 0.3;
+    else if (entrada === "zoom") esc *= 0.3 + 0.7 * e;
+    else if (entrada === "pop") {
+      op *= lim(dt / 0.08);
+      if (dt < 0.22) esc *= 0.4 + 0.7 * lim(dt / 0.22);
+      else if (dt < 0.32) esc *= 1.1 - 0.1 * ((dt - 0.22) / 0.1);
+    } else if (entrada === "maquina") {
+      const n = Math.max(1, String(c.texto || "").length);
+      letras = lim(dt / Math.max(0.3, Math.min(dur * 0.6, 0.06 * n)));
+    }
+    const q = lim(resto / DUR_SAIDA), s = saiRapido(q);
+    if (["sumir", "subir", "descer", "encolher"].includes(saida)) op *= q;
+    if (saida === "subir") dy -= (1 - s) * 0.05;
+    else if (saida === "descer") dy += (1 - s) * 0.05;
+    else if (saida === "encolher") esc *= 0.3 + 0.7 * s;
+    if (continuo === "pulsar") esc *= 1 + 0.06 * Math.sin(2 * Math.PI * dt / 0.9);
+    else if (continuo === "balancar") rot += 6 * Math.sin(2 * Math.PI * dt / 1.2);
+    else if (continuo === "flutuar") dy += 0.012 * Math.sin(2 * Math.PI * dt / 1.6);
+    return { op: lim(op), dx, dy, esc: Math.max(0, esc), rot, letras };
+  }
+
+  function estadoCamada(c, t) {
+    const local = t - +(c.inicio || 0);
+    const v = {};
+    for (const [k, padrao] of Object.entries(PROPS_CAMADA)) v[k] = valorChave(c.chaves, k, local, c[k] == null ? padrao : +c[k]);
+    const ef = efeitos(c, t);
+    return { x: v.x + ef.dx, y: v.y + ef.dy, escala: Math.max(0, v.escala * ef.esc), rot: v.rot + ef.rot,
+      opacidade: lim(v.opacidade * ef.op), letras: ef.letras };
+  }
+
+  function ajusteNoTempo(ajuste, local) {
+    const a = Object.assign({}, ajuste || {});
+    for (const [k, padrao] of Object.entries(PROPS_CLIPE)) {
+      const base = k === "zoom" ? (+((ajuste || {}).zoom) || 1) : (+((ajuste || {})[k]) || 0);
+      a[k] = valorChave((ajuste || {}).chaves, k, local, base === undefined ? padrao : base);
+    }
+    return a;
+  }
+
   /* Onde está o tempo t do vídeo final: qual pedaço e qual momento do arquivo de origem. */
   function ondeEsta(segs, t) {
     for (const s of segs) {
@@ -161,7 +236,8 @@
   }
 
   const api = { FORMATOS, ESTILOS, POSICOES, FONTES_TEXTO, FOTO_PADRAO, tamanho, faixaDoClipe, trechosDeFala, segmentos,
-    duracaoTotal, palavrasNoVideo, fontesDeAudio, blocosDeLegenda, ondeEsta };
+    duracaoTotal, palavrasNoVideo, fontesDeAudio, blocosDeLegenda, ondeEsta,
+    PROPS_CAMADA, PROPS_CLIPE, valorChave, efeitos, estadoCamada, ajusteNoTempo };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Edicao = api;
 })(this);

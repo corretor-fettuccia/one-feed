@@ -6,11 +6,14 @@ alguém fala) e as legendas -> a capa é gerada.
 """
 
 import json
+import math
 import subprocess
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+from . import animacao as an
+from . import camadas
 from . import edicao as ed
 from . import legendas
 
@@ -95,6 +98,9 @@ AJUSTE_PADRAO = {"modo": "preencher", "zoom": 1.0, "x": 0.0, "y": 0.0, "girar": 
 def ajuste_do_clipe(clipe):
     """Enquadramento e cor do clipe (aba Ajustar do editor). Valores fora da faixa são limitados."""
     a = dict(AJUSTE_PADRAO, **(clipe.get("ajuste") or {}))
+    chaves = a.get("chaves") or []
+    if len(chaves) == 1:  # um ponto só: vale o tempo todo
+        a.update({k: v for k, v in chaves[0].items() if k in ("zoom", "x", "y")})
     a["zoom"] = min(4.0, max(0.3, float(a["zoom"])))
     a["x"], a["y"] = (min(1.5, max(-1.5, float(a[k]))) for k in ("x", "y"))
     a["girar"] = int(a["girar"]) % 360 // 90 * 90
@@ -199,6 +205,143 @@ def renderizar_trecho(seg, origem, pasta, n, largura, altura, volume_original):
     return saida
 
 
+# ---------- clipes com pontos de animação ou rotação livre (quadro a quadro, OpenCV) ----------
+
+def _dimensoes(origem):
+    """Largura e altura como o vídeo aparece (já considerando a rotação gravada pelo celular)."""
+    saida = rodar(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                   "stream=width,height:stream_side_data=rotation", "-of", "json", origem])
+    s = json.loads(saida)["streams"][0]
+    w, h = int(s["width"]), int(s["height"])
+    if any(abs(int(d.get("rotation", 0) or 0)) in (90, 270) for d in s.get("side_data_list", []) or []):
+        w, h = h, w
+    return w, h
+
+
+def _cobrir_np(np, cv2, img, W, H, extra=1.0):
+    h, w = img.shape[:2]
+    esc = max(W / w, H / h) * extra
+    nw, nh = max(1, round(w * esc)), max(1, round(h * esc))
+    r = cv2.resize(img, (nw, nh), interpolation=cv2.INTER_AREA if esc < 1 else cv2.INTER_LINEAR)
+    x, y = (nw - W) // 2, (nh - H) // 2
+    return r[y:y + H, x:x + W]
+
+
+def _fundo_desfocado(np, cv2, img, W, H):
+    """Fundo desfocado e um pouco mais escuro (igual ao da prévia e ao do caminho do FFmpeg)."""
+    pequeno = _cobrir_np(np, cv2, img, max(2, W // 4), max(2, H // 4), 1.1)
+    pequeno = cv2.GaussianBlur(pequeno, (0, 0), max(1.0, W / 4 / 45))
+    grande = cv2.resize(pequeno, (W, H), interpolation=cv2.INTER_LINEAR).astype(np.float32)
+    return grande * 0.85
+
+
+def renderizar_trecho_quadros(seg, origem, pasta, n, largura, altura, volume_original, inicio_clipe):
+    """Mesmo resultado de renderizar_trecho, mas calculando cada quadro: permite zoom, posição e giro
+    que mudam com o tempo (pontos de animação) e giro livre. Mesma conta da prévia (desenharConteudo)."""
+    import cv2
+    import numpy as np
+
+    clipe = seg["clipe"]
+    foto = clipe.get("tipo") == "foto"
+    dur = seg["saida_fim"] - seg["saida_ini"]
+    quadros = max(1, round(dur * FPS))
+    mascara = clipe.get("mascara") or {}
+    forma = mascara.get("forma") or "nenhuma"
+    if forma == "pessoa":
+        forma = "nenhuma"
+    ajuste = ajuste_do_clipe(clipe)
+    ajuste["chaves"] = (clipe.get("ajuste") or {}).get("chaves") or []
+    for k in ("rot",):
+        ajuste[k] = float((clipe.get("ajuste") or {}).get(k) or 0)
+    if forma == "nenhuma":
+        bx, by, BW, BH = 0, 0, largura, altura
+    else:
+        bx, by, BW, BH = _caixa(mascara, largura, altura)
+
+    # tamanho de trabalho: o lado maior até 2x a área de destino (qualidade boa no zoom, sem pesar)
+    w0, h0 = _dimensoes(origem)
+    if ajuste["girar"] in (90, 270):
+        w0, h0 = h0, w0
+    lim = 2 * max(BW, BH)
+    esc0 = min(1.0, lim / max(w0, h0))
+    sw, sh = max(2, round(w0 * esc0 / 2) * 2), max(2, round(h0 * esc0 / 2) * 2)
+
+    entradas = (["-loop", "1", "-framerate", str(FPS), "-t", f"{dur + 0.1:.3f}", "-i", str(origem)] if foto
+                else ["-i", str(origem)])
+    filtro = (f"fps={FPS}" if foto else
+              f"trim=start={seg['ini']:.3f}:end={seg['fim']:.3f},setpts=(PTS-STARTPTS)/{seg['vel']:.4f},fps={FPS}")
+    filtro += "".join("," + f for f in _orientar(ajuste)) + f",scale={sw}:{sh},format=bgr24"
+    leitor = subprocess.Popen(["ffmpeg", "-v", "error", *entradas, "-vf", filtro, "-frames:v", str(quadros),
+                               "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
+
+    alfa_mascara = moldura = None
+    if forma != "nenhuma":
+        arq_mascara = pasta / f"mascara-{n:03d}.png"
+        desenhar_mascara(mascara, BW, BH, arq_mascara)
+        alfa_mascara = (np.asarray(Image.open(arq_mascara).convert("L"), dtype=np.float32) / 255)[..., None]
+        if forma == "moldura":
+            arq_moldura = pasta / f"moldura-{n:03d}.png"
+            desenhar_moldura(mascara, BW, BH, arq_moldura)
+            m = np.asarray(Image.open(arq_moldura).convert("RGBA"), dtype=np.float32)
+            moldura = (m[..., 2::-1], m[..., 3:4] / 255)  # BGR e alfa
+
+    vol = max(0.0, float(volume_original)) / 100 * max(0.0, float(clipe.get("volume", 100))) / 100
+    if not foto and tem_audio(origem):
+        audio_in = ["-i", str(origem)]
+        audio_f = (f"[1:a]atrim=start={seg['ini']:.3f}:end={seg['fim']:.3f},asetpts=PTS-STARTPTS{_atempo(seg['vel'])},"
+                   f"aresample=48000,aformat=channel_layouts=stereo,volume={vol:.3f}[a]")
+    else:
+        audio_in = ["-f", "lavfi", "-t", f"{dur:.3f}", "-i", "anullsrc=r=48000:cl=stereo"]
+        audio_f = "[1:a]anull[a]"
+    saida = pasta / f"trecho-{n:03d}.mp4"
+    escritor = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24",
+                                 "-s", f"{largura}x{altura}", "-r", str(FPS), "-i", "-", *audio_in,
+                                 "-filter_complex", audio_f, "-map", "0:v", "-map", "[a]", "-t", f"{dur:.3f}",
+                                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+                                 "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", str(saida)],
+                                stdin=subprocess.PIPE)
+    base = (max if ajuste["modo"] != "caber" else min)(BW / sw, BH / sh)
+    ultimo = None
+    try:
+        for k in range(quadros):
+            dados = leitor.stdout.read(sw * sh * 3)
+            if len(dados) == sw * sh * 3:
+                ultimo = np.frombuffer(dados, dtype=np.uint8).reshape(sh, sw, 3)
+            if ultimo is None:
+                break
+            src = ultimo
+            local = seg["saida_ini"] + k / FPS - inicio_clipe
+            a = an.ajuste_no_tempo(ajuste, local)
+            esc = base * max(0.05, a["zoom"])
+            ang = math.radians(a["rot"])
+            c, s_ = math.cos(ang) * esc, math.sin(ang) * esc
+            cx, cy = BW / 2 + a["x"] * BW, BH / 2 + a["y"] * BH
+            M = np.array([[c, -s_, cx - (c * sw / 2 - s_ * sh / 2)],
+                          [s_, c, cy - (s_ * sw / 2 + c * sh / 2)]], dtype=np.float32)
+            conteudo = cv2.warpAffine(src, M, (BW, BH), flags=cv2.INTER_LINEAR, borderValue=(0, 0, 0)).astype(np.float32)
+            cobre = cv2.warpAffine(np.full((sh, sw), 255, np.uint8), M, (BW, BH), flags=cv2.INTER_LINEAR)
+            cobre = (cobre.astype(np.float32) / 255)[..., None]
+            caixa = conteudo * cobre + _fundo_desfocado(np, cv2, src, BW, BH) * (1 - cobre)
+            if alfa_mascara is None:
+                quadro = caixa
+            else:
+                quadro = _fundo_desfocado(np, cv2, src, largura, altura)
+                area = quadro[by:by + BH, bx:bx + BW]
+                quadro[by:by + BH, bx:bx + BW] = caixa * alfa_mascara + area * (1 - alfa_mascara)
+                if moldura is not None:
+                    area = quadro[by:by + BH, bx:bx + BW]
+                    quadro[by:by + BH, bx:bx + BW] = moldura[0] * moldura[1] + area * (1 - moldura[1])
+            escritor.stdin.write(np.clip(quadro, 0, 255).astype(np.uint8).tobytes())
+    finally:
+        leitor.stdout.close()
+        leitor.wait()
+        escritor.stdin.close()
+        escritor.wait()
+    if escritor.returncode != 0 or not saida.exists():
+        raise RuntimeError(f"não consegui montar o clipe animado '{clipe.get('nome') or clipe.get('arquivo')}'")
+    return saida
+
+
 # ---------- narração ----------
 
 async def _narrar(texto, voz, destino):
@@ -275,7 +418,7 @@ def gerar_capa(base, texto, largura, altura, destino):
 # ---------- tudo junto ----------
 
 def renderizar(edicao_dados, transcricao, arquivos, trilha, pasta, destino, capa_destino, capa_enviada=None,
-               narracao_gravada=None):
+               narracao_gravada=None, adesivos=None):
     """arquivos: {nome do arquivo do clipe: caminho local}. trilha: caminho da música ou None.
     Devolve um resumo (duração, se teve legenda, etc.)."""
     pasta = Path(pasta)
@@ -286,8 +429,17 @@ def renderizar(edicao_dados, transcricao, arquivos, trilha, pasta, destino, capa
     if not segs:
         raise ValueError("a linha do tempo está vazia: adicione pelo menos um clipe")
 
-    trechos = [renderizar_trecho(seg, arquivos[seg["clipe"]["arquivo"]], pasta, n, largura, altura,
-                                 audio_cfg.get("original", 100)) for n, seg in enumerate(segs)]
+    inicio_clipe = {}
+    for seg in segs:
+        inicio_clipe.setdefault(seg["clipe"]["id"], seg["saida_ini"])
+    trechos = []
+    for n, seg in enumerate(segs):
+        origem = arquivos[seg["clipe"]["arquivo"]]
+        if an.clipe_animado(seg["clipe"]):
+            trechos.append(renderizar_trecho_quadros(seg, origem, pasta, n, largura, altura, audio_cfg.get("original", 100),
+                                                     inicio_clipe[seg["clipe"]["id"]]))
+        else:
+            trechos.append(renderizar_trecho(seg, origem, pasta, n, largura, altura, audio_cfg.get("original", 100)))
     lista = pasta / "trechos.txt"
     lista.write_text("".join(f"file '{t.name}'\n" for t in trechos))
     emendado = pasta / "emendado.mp4"
@@ -312,9 +464,13 @@ def renderizar(edicao_dados, transcricao, arquivos, trilha, pasta, destino, capa
         palavras = ed.palavras_no_video(edicao_dados, transcricao) + [
             w for w in palavras_narr if w["i"] < duracao]
         palavras.sort(key=lambda w: w["i"])
-    if palavras or legendas.tem_textos(edicao_dados):
+    if palavras:
         arq_ass = pasta / "legendas.ass"
         arq_ass.write_text(legendas.gerar_ass(edicao_dados, palavras), encoding="utf-8")
+    # textos e GIFs: vídeo transparente desenhado quadro a quadro
+    camada = None
+    if camadas.tem_camadas(edicao_dados):
+        camada = camadas.gerar(edicao_dados, adesivos or {}, pasta / "camadas.mov")
 
     entradas, filtros = ["-i", emendado], []
     voz = "[0:a]"
@@ -345,11 +501,21 @@ def renderizar(edicao_dados, transcricao, arquivos, trilha, pasta, destino, capa
         mapa_audio = ["-map", "0:a"]
     else:
         mapa_audio = ["-map", audio_final]
-    vf = ["-vf", f"subtitles={arq_ass.name}:fontsdir=fontes"] if arq_ass else []
+    video = "[0:v]"
+    if camada:
+        idx = entradas.count("-i")
+        entradas += ["-i", camada[0]]
+        filtros.append(f"[{idx}:v]setpts=PTS-STARTPTS+{camada[1]:.3f}/TB[cam]")
+        filtros.append(f"{video}[cam]overlay=0:0:eof_action=pass:format=auto[comcam]")
+        video = "[comcam]"
+    if arq_ass:
+        filtros.append(f"{video}subtitles={arq_ass.name}:fontsdir=fontes[comleg]")
+        video = "[comleg]"
+    mapa_video = ["-map", "0:v"] if video == "[0:v]" else ["-map", video]
     cmd = ["ffmpeg", "-y", "-v", "error", *entradas]
     if filtros:
         cmd += ["-filter_complex", ";".join(filtros)]
-    cmd += ["-map", "0:v", *mapa_audio, *vf, "-t", f"{duracao:.3f}",
+    cmd += [*mapa_video, *mapa_audio, "-t", f"{duracao:.3f}",
             "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", Path(destino).resolve()]
     # o filtro de legendas acha o .ass e a pasta fontes/ pelo caminho relativo à pasta de trabalho
