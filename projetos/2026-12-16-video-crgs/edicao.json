@@ -110,8 +110,24 @@
   },
   "estado": "agendado",
   "criado_em": "2026-12-16 13:52",
-  "atualizado_em": "2026-12-16 14:59",
+  "atualizado_em": "2026-12-16 18:53",
   "montagem_pedida_em": "2026-12-16T17:59:03.659Z",
   "renderizado_em": "2026-12-16 15:00",
-  "duracao_final": 16.2
+  "duracao_final": 16.2,
+  "textos": [
+    {
+      "id": "t9znsg",
+      "texto": "Seu texto aqui",
+      "inicio": 0,
+      "fim": 3,
+      "x": 0.5,
+      "y": 0.4,
+      "fonte": "manuscrita",
+      "tamanho": 80,
+      "cor": "#FFFFFF",
+      "fundo": "contorno",
+      "cor_fundo": "#000000",
+      "animacao": "aparecer"
+    }
+  ]
 }
