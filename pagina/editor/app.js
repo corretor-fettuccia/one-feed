@@ -999,7 +999,7 @@
       resultados.replaceChildren(h("span", { class: "apagado pequeno" }, "Procurando…"));
       try {
         const u = new URL("https://api.openverse.org/v1/audio/");
-        u.search = new URLSearchParams({ q, category: "music", license_type: "commercial", page_size: "12", mature: "false" }).toString();
+        u.search = new URLSearchParams({ q, category: "music", license: "cc0,by", page_size: "12", mature: "false" }).toString();
         const r = await fetch(u, { cache: "no-store" });
         if (!r.ok) throw new Error("HTTP " + r.status);
         const d = await r.json();
@@ -1070,7 +1070,7 @@
     busca.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && busca.value.trim()) procurar(busca.value.trim()); });
     caixa.append(
       h("h2", {}, "Músicas grátis"),
-      h("span", { class: "apagado pequeno" }, "Músicas com licença livre para uso comercial (Openverse). Quando a licença pede, o crédito entra sozinho na legenda do post."),
+      h("span", { class: "apagado pequeno" }, "Só músicas que podem ser usadas em vídeo comercial (licenças CC0 e CC BY, do Openverse). Quando a licença pede, o crédito entra sozinho na legenda do post."),
       busca,
       h("div", { class: "linha" }, ...BUSCAS_MUSICA.map(([nome, q]) => h("button", { class: "pilula", onclick: () => { busca.value = q; procurar(q); } }, nome))),
       resultados,
