@@ -9,6 +9,7 @@ Uma publicação com erro é tentada de novo na rodada seguinte, até o limite d
 import argparse
 import json
 import sys
+import subprocess
 from pathlib import Path
 
 from onefeed import projetos
@@ -31,6 +32,25 @@ def max_tentativas():
         return 3
 
 
+def horizontal(projeto, video):
+    """O vídeo é deitado (16:9)? Vem do formato escolhido no editor; sem ele, mede o arquivo."""
+    formato = projeto.get("formato")
+    if formato:
+        return formato == "16:9"
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                            "stream=width,height:stream_side_data=rotation", "-of", "json", str(video)],
+                           capture_output=True, text=True, timeout=60)
+        s = json.loads(r.stdout)["streams"][0]
+        w, h = int(s["width"]), int(s["height"])
+        girado = any(abs(int(d.get("rotation", 0))) in (90, 270) for d in s.get("side_data_list", []))
+        if girado:
+            w, h = h, w
+        return w > h * 1.05
+    except Exception:  # sem ffprobe ou arquivo estranho: trata como vertical (Short)
+        return False
+
+
 def enviar(rede, projeto, pub, video, capa, base_url):
     """Publica uma publicação e devolve o id do post. Lança RuntimeError com a explicação se falhar."""
     ok, falta = CHAVES[rede]
@@ -50,7 +70,8 @@ def enviar(rede, projeto, pub, video, capa, base_url):
         capa_url = f"{base_url.rstrip('/')}/{capa.name}" if capa and capa.exists() else ""
         return meta.publicar_instagram(url, texto, capa_url)
     if rede == "youtube":
-        return youtube.publicar(video, texto, nome, capa if capa and capa.exists() else None)
+        return youtube.publicar(video, texto, nome, capa if capa and capa.exists() else None,
+                                shorts=not horizontal(projeto, video))
     if rede == "tiktok":
         return tiktok.publicar(video, texto)
     if rede == "linkedin":

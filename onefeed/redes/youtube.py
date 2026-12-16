@@ -48,15 +48,17 @@ def _erro(r):
         return r.text[:300]
 
 
-def montar_titulo(titulo, legenda, nome_arquivo):
+def montar_titulo(titulo, legenda, nome_arquivo, shorts=True):
+    """Título do vídeo (até 100 letras). #Shorts só entra em vídeo vertical ou quadrado:
+    vídeo horizontal (16:9) vira vídeo normal no YouTube."""
     base = _limpar(titulo) or _limpar((legenda or "").splitlines()[0] if legenda else "") or nome_arquivo
-    sufixo = " #Shorts"
-    if "#shorts" in base.lower():
+    if not shorts or "#shorts" in base.lower():
         return base[:100]
+    sufixo = " #Shorts"
     return base[:100 - len(sufixo)].rstrip() + sufixo
 
 
-def publicar(caminho_video, legenda, titulo="", capa=None):
+def publicar(caminho_video, legenda, titulo="", capa=None, shorts=True):
     descricao = _limpar(legenda)[:4900]
     tags = [t.lstrip("#") for t in re.findall(r"#\w+", legenda or "")][:15]
     token = _access_token()
@@ -65,7 +67,7 @@ def publicar(caminho_video, legenda, titulo="", capa=None):
                       params={"uploadType": "resumable", "part": "snippet,status"},
                       headers={"Authorization": f"Bearer {token}", "X-Upload-Content-Type": "video/mp4",
                                "X-Upload-Content-Length": str(tamanho)},
-                      json={"snippet": {"title": montar_titulo(titulo, legenda, caminho_video.stem),
+                      json={"snippet": {"title": montar_titulo(titulo, legenda, caminho_video.stem, shorts),
                                         "description": descricao, "tags": tags, "categoryId": "22",
                                         "defaultLanguage": "pt-BR"},
                             "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}})

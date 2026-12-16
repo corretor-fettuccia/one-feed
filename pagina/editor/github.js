@@ -219,6 +219,56 @@
     return [...nomes];
   }
 
+  // ---------- excluir ----------
+  /* Lista todos os arquivos dentro de uma pasta (e subpastas) de um ramo. */
+  async function arquivosDaPasta(pasta, ramo) {
+    let ref;
+    try { ref = await api(`/repos/${GH.repo}/git/ref/heads/${ramo}`); }
+    catch (e) { if (e.status === 404) return []; throw e; }
+    const commit = await api(`/repos/${GH.repo}/git/commits/${ref.object.sha}`);
+    const arvore = await api(`/repos/${GH.repo}/git/trees/${commit.tree.sha}?recursive=1`);
+    return (arvore.tree || []).filter((i) => i.type === "blob" && i.path.startsWith(pasta + "/")).map((i) => i.path);
+  }
+
+  /* Apaga arquivos de um ramo num único registro (commit). */
+  async function removerDoRamo(ramo, caminhos, mensagem) {
+    if (!caminhos.length) return;
+    for (let tentativa = 0; tentativa < 6; tentativa++) {
+      const ref = await api(`/repos/${GH.repo}/git/ref/heads/${ramo}`);
+      const base = await api(`/repos/${GH.repo}/git/commits/${ref.object.sha}`);
+      const arvore = await api(`/repos/${GH.repo}/git/trees`, { method: "POST", body: {
+        base_tree: base.tree.sha, tree: caminhos.map((p) => ({ path: p, mode: "100644", type: "blob", sha: null })) } });
+      const commit = await api(`/repos/${GH.repo}/git/commits`, { method: "POST", body: {
+        message: mensagem, tree: arvore.sha, parents: [ref.object.sha] } });
+      try {
+        await api(`/repos/${GH.repo}/git/refs/heads/${ramo}`, { method: "PATCH", body: { sha: commit.sha, force: false } });
+        return;
+      } catch (e) {
+        if (e.status !== 422 && e.status !== 409) throw e;
+        await new Promise((ok) => setTimeout(ok, 800 + Math.random() * 1500)); // outro registro entrou antes
+      }
+    }
+    throw new ErroGitHub(409, "não consegui apagar agora, tente de novo");
+  }
+
+  /* Apaga um projeto: a pasta em projetos/, os arquivos enviados e o vídeo e a capa em Releases > videos. */
+  async function apagarProjeto(id) {
+    const projeto = await arquivosDaPasta(`projetos/${id}`, GH.ramo);
+    await removerDoRamo(GH.ramo, projeto, "Excluir projeto: " + id);
+    const enviados = await arquivosDaPasta(`p/${id}`, RAMO_ENVIOS);
+    await removerDoRamo(RAMO_ENVIOS, enviados, "Excluir arquivos enviados: " + id);
+    try {
+      const rel = await api(`/repos/${GH.repo}/releases/tags/videos`);
+      for (const a of rel.assets || []) {
+        if (a.name === `${id}.mp4` || a.name.startsWith(`${id}-capa`)) {
+          await api(`/repos/${GH.repo}/releases/assets/${a.id}`, { method: "DELETE" });
+        }
+      }
+    } catch (e) {
+      if (e.status !== 404) throw e;
+    }
+  }
+
   // ---------- workflows ----------
   async function chamarWorkflow(arquivo, entradas) {
     await api(`/repos/${GH.repo}/actions/workflows/${arquivo}/dispatches`, { method: "POST", body: { ref: GH.ramo, inputs: entradas } });
@@ -246,6 +296,6 @@
   }
 
   Object.assign(GH, { ErroGitHub, api, lerArquivo, lerJSON, salvarArquivo, listarPasta, enviarArquivo, baixarEnviado,
-    listarEnviados, chamarWorkflow, execucao, conferirAcesso, paraBase64, deBase64 });
+    listarEnviados, chamarWorkflow, execucao, conferirAcesso, paraBase64, deBase64, apagarProjeto });
   raiz.GH = GH;
 })(this);

@@ -163,6 +163,7 @@ def main(args):
     dados = {"titulo": (pub_cfg.get("titulo") or edicao.get("titulo") or projeto).strip(),
              "legenda": legenda, "video": f"{projeto}.mp4", "capa": f"{projeto}-capa.jpg",
              "criado_em": projetos.agora().strftime(projetos.FORMATO), "editor": True,
+             "formato": edicao.get("formato") or "9:16",
              "publicacoes": publicacoes}
     projetos.salvar(pasta, dados)
 

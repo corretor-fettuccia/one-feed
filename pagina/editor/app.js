@@ -465,9 +465,33 @@
             h("span", { class: "apagado pequeno" }, info),
             h("span", { class: "selo " + i.sit.classe }, i.sit.texto),
             h("div", { class: "redes-mini" }, redes))];
-        return i.ed ? h("a", { class: "video-cartao", href: `#/p/${i.id}` }, conteudo)
+        const link = i.ed ? h("a", { class: "video-cartao", href: `#/p/${i.id}` }, conteudo)
           : h("a", { class: "video-cartao", href: `https://github.com/${GH.repo}/tree/main/projetos/${i.id}`, target: "_blank", rel: "noopener", title: "Agendado pelo formulário (fora do editor)" }, conteudo);
+        const excluir = h("button", { class: "excluir-video", "aria-label": `Excluir "${i.titulo}"`, title: "Excluir", onclick: () => excluirVideo(i) }, icone("lixo", 16));
+        return h("div", { class: "video-item" }, link, excluir);
       }));
+    }
+
+    async function excluirVideo(i) {
+      const pubs = (i.projeto && i.projeto.publicacoes) || [];
+      const feitas = pubs.filter((p) => p.status === "publicado").length;
+      const pendentes = pubs.filter((p) => p.status === "agendado" || p.status === "erro").length;
+      const avisos = [`Excluir "${i.titulo}"?`, "",
+        "Apaga a edição, os arquivos enviados e o vídeo montado. Não dá para desfazer."];
+      if (pendentes) avisos.push(pendentes === 1 ? "A publicação ainda agendada deste vídeo será cancelada." : `As ${pendentes} publicações ainda agendadas deste vídeo serão canceladas.`);
+      if (feitas) avisos.push((feitas === 1 ? "O post já publicado continua" : `Os ${feitas} posts já publicados continuam`) + " nas redes (apague por lá, se quiser).");
+      if (!confirm(avisos.join("\n"))) return;
+      itens = itens.filter((x) => x !== i);
+      desenharGrade();
+      avisar(`Excluindo "${i.titulo}"…`, 8000);
+      try {
+        await GH.apagarProjeto(i.id);
+        try { localStorage.removeItem("onefeed_rascunho_" + i.id); } catch (e) { /* sem armazenamento */ }
+        avisar(`"${i.titulo}" foi excluído.`);
+      } catch (e) {
+        avisar("Não consegui excluir: " + mensagemErro(e), 8000);
+        telaLista();
+      }
     }
 
     montar(h("header", { class: "topo" }, h("div", { style: { flex: "1 1 200px" } }, logo()),
