@@ -654,7 +654,7 @@
         if (P.tocando) iniciarVideo(v, seg, false);
       }
     }
-    if (P.musica && P.tocando) sincronizarMusica(true);
+    if (P.musica && P.tocando) sincronizarMusica(false);
     if (P.aoMudarTempo) P.aoMudarTempo(P.tempo);
   }
 
@@ -692,20 +692,29 @@
     return local && local.url ? local.url : "";
   }
 
-  function sincronizarMusica(posicionar) {
+  /* A música segue o relógio da prévia: no momento t do vídeo ela está em t (dando a volta quando acaba),
+     igual ao vídeo final. Se ela escorregar (vídeo carregando, corte mudou a duração, play de novo
+     depois de pausar), é reposicionada. */
+  function sincronizarMusica(esperando) {
     const url = urlDaTrilha();
-    if (!url) { if (P.musica) P.musica.pause(); return; }
+    if (!url || !P.tocando) { if (P.musica) P.musica.pause(); return; }
     if (!P.musica || P.musicaUrl !== url) {
       if (P.musica) P.musica.pause();
       P.musica = new Audio(url);
       P.musica.loop = true;
+      P.musica.preload = "auto";
       P.musicaUrl = url;
-      posicionar = true;
     }
     const m = P.musica;
+    if (esperando) { if (!m.paused) m.pause(); return; }   // o vídeo ainda está carregando: a música espera junto
     const vol = (S.ed.audio.trilha.volume ?? 60) / 100 * 0.5 * (S.ed.audio.trilha.abaixar_na_fala !== false && falandoEm(P.tempo) ? 0.35 : 1);
     m.volume = Math.max(0, Math.min(1, vol));
-    if (posicionar && m.duration) m.currentTime = P.tempo % m.duration;
+    if (Number.isFinite(m.duration) && m.duration > 0) {
+      const alvo = P.tempo % m.duration;
+      let diferenca = Math.abs(m.currentTime - alvo);
+      diferenca = Math.min(diferenca, m.duration - diferenca); // perto da volta do loop
+      if (diferenca > 0.25 && !m.seeking) m.currentTime = alvo;
+    }
     if (m.paused) { const pr = m.play(); if (pr && pr.catch) pr.catch(() => {}); }
   }
 
@@ -716,6 +725,7 @@
     const dt = Math.min(0.25, (agora - P.ultimo) / 1000);
     P.ultimo = agora;
 
+    let esperando = false;
     if (P.tocando) {
       const seg = P.segs[P.idx];
       if (!seg) { alternarTocar(false); P.tempo = 0; P.idx = 0; }
@@ -725,7 +735,7 @@
         if (P.tempo >= seg.saida_fim) { P.idx++; }
       } else {
         const v = midia(seg.clipe.arquivo, seg.clipe.tipo);
-        if (!v || v.readyState < 2) { /* esperando o vídeo carregar */ }
+        if (!v || v.readyState < 2 || v.seeking) { esperando = true; }
         else {
           if (P.ativo !== v) { if (P.ativo && P.ativo.pause) P.ativo.pause(); iniciarVideo(v, seg, true); }
           else if (Math.abs(v.playbackRate - seg.vel) > 0.001) v.playbackRate = seg.vel;
@@ -739,7 +749,7 @@
           }
         }
       }
-      if (P.tocando) sincronizarMusica(false);
+      if (P.tocando) sincronizarMusica(esperando);
       if (P.aoMudarTempo) P.aoMudarTempo(P.tempo);
     }
     desenharQuadro();
@@ -2207,6 +2217,9 @@
     S.trabalho = { tipo: "montar", desde };
     terminarMontagem();
   }
+
+  // para diagnóstico no console do navegador (não contém a chave de acesso)
+  window.__onefeed = { S, P };
 
   // ======================================================================
   rotear();
