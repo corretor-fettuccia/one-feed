@@ -1436,6 +1436,7 @@
         h("button", { class: "btn vazado", style: { padding: "8px 10px" }, onclick: () => { S.abaEsq = "musicas"; desenharEsquerda(); } }, "Trocar")),
       deslizante("Volume da trilha", tr.volume ?? 60, 0, 100, 1, (v) => { tr.volume = v; S.versao++; }, "%"),
       h("label", { class: "marcar" }, h("input", { type: "checkbox", checked: tr.abaixar_na_fala !== false, onchange: (ev) => { tr.abaixar_na_fala = ev.target.checked; mudou(); } }), "Baixar a música quando houver fala"),
+      h("label", { class: "marcar" }, h("input", { type: "checkbox", checked: !!tr.legendar, onchange: (ev) => { tr.legendar = ev.target.checked; mudou(); } }), "Esta trilha tem voz ou letra: legendar"),
       h("button", { class: "btn perigo", onclick: () => { S.ed.audio.trilha = null; if (P.musica) P.musica.pause(); mudou(); desenharDireita(); } }, "Tirar a música"));
     } else {
       partes.push(h("span", { class: "apagado" }, "Sem música."), h("button", { class: "btn", onclick: () => { S.abaEsq = "musicas"; desenharEsquerda(); } }, icone("musica", 16), "Escolher uma música"));
@@ -1861,9 +1862,25 @@
   // ======================================================================
   // TELA 2: LEGENDAS
   // ======================================================================
+  // áudios fora dos clipes que viram legenda (mesma regra de onefeed/edicao.py e transcrever.py)
+  function audiosExtras() {
+    const A = S.ed.audio, lista = [];
+    const N = A.narracao || {};
+    if (N.ativa && N.fonte === "gravacao" && N.arquivo) lista.push({ chave: "__narracao", nome: "a narração gravada", assinatura: "narr:" + N.arquivo });
+    const T = A.trilha;
+    if (T && T.legendar) lista.push({ chave: "__trilha", nome: "a trilha de áudio", assinatura: T.fonte === "envio" ? "musica:" + T.arquivo : "url:" + T.url });
+    return lista;
+  }
+
   function clipesSemTranscricao() {
     const feitos = (S.tr && S.tr.clipes) || {};
-    return S.ed.clipes.filter((c) => c.tipo !== "foto" && !feitos[c.id] && !Object.values(feitos).some((v) => v.arquivo === c.arquivo));
+    const clipes = S.ed.clipes.filter((c) => c.tipo !== "foto" && !feitos[c.id] && !Object.entries(feitos).some(([k, v]) => !k.startsWith("__") && v.arquivo === c.arquivo));
+    const extras = audiosExtras().filter((x) => !feitos[x.chave] || feitos[x.chave].arquivo !== x.assinatura);
+    return clipes.map((c) => ({ nome: c.nome })).concat(extras);
+  }
+
+  function fontesDeFala() {
+    return S.ed.clipes.filter((c) => c.tipo !== "foto").length + audiosExtras().length;
   }
 
   function telaLegendas() {
@@ -1912,7 +1929,8 @@
     function desenharTopo() {
       const faltam = clipesSemTranscricao();
       const trab = S.trabalho && S.trabalho.tipo === "transcrever" ? S.trabalho : null;
-      const temVideo = S.ed.clipes.some((c) => c.tipo !== "foto");
+      const temVideo = fontesDeFala() > 0;
+      const T = S.ed.audio.trilha;
       let caixa;
       if (trab && !trab.fim) {
         caixa = h("div", { class: "alerta info coluna", style: { alignItems: "stretch" } },
@@ -1925,19 +1943,24 @@
           trab.url ? h("a", { href: trab.url, target: "_blank", rel: "noopener" }, "Ver o erro") : null,
           h("button", { class: "btn", onclick: () => transcrever(false) }, "Tentar de novo"));
       } else if (!temVideo) {
-        caixa = h("div", { class: "alerta info" }, "Este vídeo só tem fotos, então não há fala para legendar. Se usar a narração com voz sintética, ela vira legenda sozinha no vídeo final.");
-      } else if (!S.tr || faltam.length === S.ed.clipes.filter((c) => c.tipo !== "foto").length) {
+        caixa = h("div", { class: "alerta info" }, T
+          ? "Os clipes deste vídeo são fotos. Se a trilha de áudio tem voz ou letra, marque \"Legendar a trilha de áudio\" logo abaixo e clique em Detectar a fala."
+          : "Este vídeo só tem fotos e não tem áudio com fala. Para ter legenda: grave sua voz ou use a voz sintética (aba Áudio da etapa Editar), ou envie uma trilha com voz e marque para legendá-la.");
+      } else if (!S.tr || faltam.length === fontesDeFala()) {
         caixa = h("div", { class: "alerta info", style: { alignItems: "center" } },
-          h("span", { style: { flex: "1 1 260px" } }, "Para legendar o que você fala, o One Feed ouve os clipes e escreve as palavras. Depois é só conferir aqui."),
+          h("span", { style: { flex: "1 1 260px" } }, "Para legendar o que é falado, o One Feed ouve o áudio e escreve as palavras. Depois é só conferir aqui."),
           h("button", { class: "btn principal", onclick: () => transcrever(false) }, "Detectar a fala"));
       } else {
         caixa = h("div", { class: "alerta ok", style: { alignItems: "center" } }, icone("ok", 20, "#5FD3A0"),
-          h("span", { style: { flex: "1 1 240px" } }, faltam.length ? `Fala detectada. ${faltam.length} ${faltam.length > 1 ? "clipes novos ainda não foram ouvidos" : "clipe novo ainda não foi ouvido"}.` : "Fala detectada. Confira as palavras: clique em uma para corrigir."),
+          h("span", { style: { flex: "1 1 240px" } }, faltam.length ? `Fala detectada. Ainda falta ouvir: ${faltam.map((f) => f.nome).join(", ")}.` : "Fala detectada. Confira as palavras: clique em uma para corrigir."),
           faltam.length ? h("button", { class: "btn", onclick: () => transcrever(false) }, "Ouvir o que falta") : null,
           h("button", { class: "btn vazado", onclick: () => { if (confirm("Ouvir tudo de novo? As palavras que você corrigiu continuam corrigidas.")) transcrever(true); } }, "Detectar de novo"));
       }
       const N = S.ed.audio.narracao;
-      topo.replaceChildren(...[caixa,
+      const opcaoTrilha = T ? h("label", { class: "marcar" },
+        h("input", { type: "checkbox", checked: !!T.legendar, onchange: (ev) => { T.legendar = ev.target.checked; mudou(); desenharTopo(); desenharFrases(); } }),
+        `Legendar a trilha de áudio "${T.titulo || "música"}" (quando ela tem voz ou letra)`) : null;
+      topo.replaceChildren(...[caixa, opcaoTrilha,
         N.ativa && N.fonte !== "gravacao" && (N.texto || "").trim() ? h("span", { class: "apagado pequeno" }, "A narração com voz sintética também vira legenda, com o mesmo estilo, no vídeo final.") : null].filter(Boolean));
       UI.redesenharTopoLegendas = desenharTopo;
     }
@@ -1996,7 +2019,7 @@
   async function transcrever(deNovo) {
     if (enviosPendentes()) return avisar("Espere terminar o envio dos arquivos (veja no topo).");
     if (enviosComErro().length) return avisar("Algum arquivo não foi enviado. Remova o clipe e adicione de novo.");
-    if (!S.ed.clipes.some((c) => c.tipo !== "foto")) return;
+    if (!fontesDeFala()) return;
     S.trabalho = { tipo: "transcrever", desde: new Date(), texto: "Chamando o GitHub…" };
     if (UI.redesenharTopoLegendas) UI.redesenharTopoLegendas();
     try {

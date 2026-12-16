@@ -22,7 +22,8 @@ EDICAO = {
         {"id": "f1", "arquivo": "f1.jpg", "tipo": "foto", "duracao": 2.5},
         {"id": "c3", "arquivo": "c1.mp4", "tipo": "video", "duracao": 8, "inicio": 5, "fim": 4},
     ],
-    "legendas": {"ativa": True, "palavras_por_vez": 3, "correcoes": {"c1:1": "pessoal!", "c1:3": ""}},
+    "legendas": {"ativa": True, "palavras_por_vez": 3, "correcoes": {"c1:1": "pessoal!", "c1:3": "", "__trilha:1": "Feliz"}},
+    "audio": {"trilha": {"fonte": "envio", "arquivo": "m.mp3", "legendar": True}},
 }
 TRANSCRICAO = {"clipes": {
     "c1": {"arquivo": "c1.mp4", "palavras": [
@@ -31,6 +32,9 @@ TRANSCRICAO = {"clipes": {
         {"t": "mostrar", "i": 2.55, "f": 3.0, "p": 0.9}, {"t": "um", "i": 5.0, "f": 5.2, "p": 0.9},
         {"t": "apê.", "i": 5.25, "f": 5.7, "p": 0.9}, {"t": "Fora", "i": 7.5, "f": 7.8, "p": 0.9}]},
     "c2": {"arquivo": "c2.mp4", "palavras": [{"t": "Sala", "i": 0.5, "f": 0.9, "p": 0.8}]},
+    "__trilha": {"arquivo": "musica:m.mp3", "palavras": [
+        {"t": "Boas", "i": 0.3, "f": 0.6, "p": 0.9}, {"t": "festas", "i": 0.6, "f": 1.0, "p": 0.9},
+        {"t": "longe", "i": 99, "f": 99.5, "p": 0.9}]},
 }}
 
 
@@ -75,6 +79,9 @@ class Linha(unittest.TestCase):
         self.assertIn("pessoal!", palavras)
         self.assertNotIn("vou", palavras)       # correção vazia apaga
         self.assertNotIn("Fora", palavras)      # fora do corte
+        self.assertIn("Boas", palavras)         # a trilha marcada para legendar entra
+        self.assertIn("Feliz", palavras)        # com a correção
+        self.assertNotIn("longe", palavras)     # depois do fim do vídeo, não
 
     def test_ass(self):
         texto = legendas.gerar_ass(EDICAO, ed.palavras_no_video(EDICAO, TRANSCRICAO))

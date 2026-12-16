@@ -77,6 +77,15 @@
     return s.length ? s[s.length - 1].saida_fim : 0;
   }
 
+  function fontesDeAudio(edicao) {
+    const audio = edicao.audio || {}, saida = [];
+    const narr = audio.narracao || {};
+    if (narr.ativa && narr.fonte === "gravacao" && narr.arquivo) saida.push(["__narracao", 0]);
+    const trilha = audio.trilha || {};
+    if (trilha.legendar) saida.push(["__trilha", 0]);
+    return saida;
+  }
+
   function palavrasNoVideo(edicao, transcricao) {
     const correcoes = ((edicao.legendas || {}).correcoes) || {};
     const falas = (transcricao && transcricao.clipes) || {};
@@ -92,6 +101,19 @@
         if (!texto) return;
         const i = seg.saida_ini + (Math.max(p.i, seg.ini) - seg.ini) / seg.vel;
         const f = seg.saida_ini + (Math.min(p.f, seg.fim) - seg.ini) / seg.vel;
+        saida.push({ t: texto, i: r3(i), f: r3(Math.max(f, i + 0.05)), p: p.p == null ? 1 : p.p, chave, original: p.t });
+      });
+    }
+    const segs = segmentos(edicao, transcricao);
+    const total = segs.length ? segs[segs.length - 1].saida_fim : 0;
+    for (const [base, inicio] of fontesDeAudio(edicao)) {
+      (((falas[base] || {}).palavras) || []).forEach((p, n) => {
+        const i = p.i + inicio;
+        if (i >= total) return;
+        const chave = base + ":" + n;
+        const texto = String(chave in correcoes ? correcoes[chave] : p.t).trim();
+        if (!texto) return;
+        const f = Math.min(p.f + inicio, total);
         saida.push({ t: texto, i: r3(i), f: r3(Math.max(f, i + 0.05)), p: p.p == null ? 1 : p.p, chave, original: p.t });
       });
     }
@@ -130,7 +152,7 @@
   }
 
   const api = { FORMATOS, ESTILOS, POSICOES, FOTO_PADRAO, tamanho, faixaDoClipe, trechosDeFala, segmentos,
-    duracaoTotal, palavrasNoVideo, blocosDeLegenda, ondeEsta };
+    duracaoTotal, palavrasNoVideo, fontesDeAudio, blocosDeLegenda, ondeEsta };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Edicao = api;
 })(this);

@@ -98,6 +98,20 @@ def duracao_total(edicao, transcricao=None):
     return segs[-1]["saida_fim"] if segs else 0.0
 
 
+def fontes_de_audio(edicao):
+    """Áudios fora dos clipes que também viram legenda: (chave na transcrição, onde começa no vídeo).
+    A narração gravada começa no 0; a trilha começa no 0 quando o dono marca "legendar a trilha"."""
+    audio = edicao.get("audio") or {}
+    saida = []
+    narr = audio.get("narracao") or {}
+    if narr.get("ativa") and narr.get("fonte") == "gravacao" and narr.get("arquivo"):
+        saida.append(("__narracao", 0.0))
+    trilha = audio.get("trilha") or {}
+    if trilha.get("legendar"):
+        saida.append(("__trilha", 0.0))
+    return saida
+
+
 def palavras_no_video(edicao, transcricao=None):
     """Palavras faladas na posição em que aparecem no vídeo final, já com as correções do editor.
     Correção vazia apaga a palavra. Cada uma: t, i, f, p, chave ('c1:4')."""
@@ -116,6 +130,20 @@ def palavras_no_video(edicao, transcricao=None):
                 continue
             i = seg["saida_ini"] + (max(p["i"], seg["ini"]) - seg["ini"]) / seg["vel"]
             f = seg["saida_ini"] + (min(p["f"], seg["fim"]) - seg["ini"]) / seg["vel"]
+            saida.append({"t": str(texto).strip(), "i": round(i, 3), "f": round(max(f, i + 0.05), 3),
+                          "p": p.get("p", 1.0), "chave": chave})
+    segs = segmentos(edicao, transcricao)
+    total = segs[-1]["saida_fim"] if segs else 0.0
+    for base, inicio in fontes_de_audio(edicao):
+        for n, p in enumerate(falas.get(base, {}).get("palavras", [])):
+            i = p["i"] + inicio
+            if i >= total:
+                continue
+            chave = f"{base}:{n}"
+            texto = correcoes.get(chave, p["t"])
+            if not str(texto).strip():
+                continue
+            f = min(p["f"] + inicio, total)
             saida.append({"t": str(texto).strip(), "i": round(i, 3), "f": round(max(f, i + 0.05), 3),
                           "p": p.get("p", 1.0), "chave": chave})
     saida.sort(key=lambda w: w["i"])

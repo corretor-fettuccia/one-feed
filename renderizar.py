@@ -128,12 +128,6 @@ def main(args):
         tmp = Path(tmp)
         arquivos = transcrever.juntar_clipes(projeto, edicao, tmp)
         transcricao = ler(pasta / "transcricao.json", {})
-        if precisa_transcricao(edicao):
-            atual = transcrever.transcrever_clipes(edicao, arquivos, transcricao)
-            if atual != transcricao:
-                transcricao = atual
-                (pasta / "transcricao.json").write_text(json.dumps(transcricao, ensure_ascii=False, indent=1) + "\n",
-                                                       encoding="utf-8")
         trilha_cfg = (edicao.get("audio") or {}).get("trilha")
         trilha = baixar_trilha(projeto, trilha_cfg, tmp)
         capa_cfg = edicao.get("capa") or {}
@@ -144,6 +138,13 @@ def main(args):
         gravada = None
         if narr_cfg.get("ativa") and narr_cfg.get("fonte") == "gravacao" and narr_cfg.get("arquivo"):
             gravada = envios.do_projeto(projeto, narr_cfg["arquivo"], tmp / narr_cfg["arquivo"])
+        if precisa_transcricao(edicao):
+            extras = transcrever.juntar_extras(projeto, edicao, tmp, trilha_baixada=trilha, narracao_baixada=gravada)
+            atual = transcrever.transcrever_clipes(edicao, arquivos, transcricao, extras=extras)
+            if atual.get("clipes") != transcricao.get("clipes"):
+                transcricao = atual
+                (pasta / "transcricao.json").write_text(json.dumps(transcricao, ensure_ascii=False, indent=1) + "\n",
+                                                       encoding="utf-8")
         video, capa = tmp / f"{projeto}.mp4", tmp / f"{projeto}-capa.jpg"
         info = render.renderizar(edicao, transcricao, arquivos, trilha, tmp / "trabalho", video, capa, capa_enviada,
                                  narracao_gravada=gravada)

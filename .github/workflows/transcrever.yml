@@ -46,6 +46,7 @@ jobs:
           path: envios
           sparse-checkout: |
             p/${{ inputs.projeto }}
+            musicas
 
       - uses: actions/setup-python@v5
         with:
