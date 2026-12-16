@@ -46,7 +46,8 @@
       "arquivo": "boas-festas-8xr.mp4",
       "titulo": "boas-festas",
       "autor": "",
-      "licenca": ""
+      "licenca": "",
+      "legendar": true
     },
     "narracao": {
       "ativa": true,
@@ -109,5 +110,5 @@
   },
   "estado": "rascunho",
   "criado_em": "2026-12-16 13:52",
-  "atualizado_em": "2026-12-16 14:49"
+  "atualizado_em": "2026-12-16 14:50"
 }
