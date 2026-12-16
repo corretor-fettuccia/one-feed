@@ -46,7 +46,8 @@
       "arquivo": "boas-festas-8xr.mp4",
       "titulo": "boas-festas",
       "autor": "",
-      "licenca": ""
+      "licenca": "",
+      "legendar": true
     },
     "narracao": {
       "ativa": true,
