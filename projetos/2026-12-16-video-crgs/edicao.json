@@ -83,7 +83,7 @@
         "legenda": ""
       },
       "facebook": {
-        "ativa": false,
+        "ativa": true,
         "quando": "",
         "agora": true,
         "legenda": ""
