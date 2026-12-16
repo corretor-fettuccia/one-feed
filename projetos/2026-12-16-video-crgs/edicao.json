@@ -22,7 +22,19 @@
         "h": 0.4,
         "raio": 40,
         "suave": 6
-      }
+      },
+      "ajuste": {
+        "modo": "preencher",
+        "zoom": 1,
+        "x": 0,
+        "y": 0,
+        "girar": 0,
+        "espelhar": false,
+        "brilho": 0,
+        "contraste": 1,
+        "saturacao": 1
+      },
+      "volume": 100
     },
     {
       "id": "cw4zi7",
@@ -42,7 +54,19 @@
         "h": 0.4,
         "raio": 40,
         "suave": 6
-      }
+      },
+      "ajuste": {
+        "modo": "preencher",
+        "zoom": 1,
+        "x": 0,
+        "y": 0,
+        "girar": 0,
+        "espelhar": false,
+        "brilho": 0,
+        "contraste": 1,
+        "saturacao": 1
+      },
+      "volume": 100
     },
     {
       "id": "ca3ctd",
@@ -62,67 +86,19 @@
         "h": 0.4,
         "raio": 40,
         "suave": 6
-      }
-    },
-    {
-      "id": "cydid3",
-      "arquivo": "cydid3.webp",
-      "tipo": "foto",
-      "nome": "08c534ed-a420-4041-9756-123438b7ba6b",
-      "duracao": 3,
-      "inicio": 0,
-      "fim": 3,
-      "velocidade": 1,
-      "remover_silencios": false,
-      "mascara": {
-        "forma": "nenhuma",
-        "x": 0.08,
-        "y": 0.3,
-        "w": 0.84,
-        "h": 0.4,
-        "raio": 40,
-        "suave": 6
-      }
-    },
-    {
-      "id": "cswy3a",
-      "arquivo": "cswy3a.webp",
-      "tipo": "foto",
-      "nome": "08c534ed-a420-4041-9756-123438b7ba6b",
-      "duracao": 3,
-      "inicio": 0,
-      "fim": 3,
-      "velocidade": 1,
-      "remover_silencios": false,
-      "mascara": {
-        "forma": "nenhuma",
-        "x": 0.08,
-        "y": 0.3,
-        "w": 0.84,
-        "h": 0.4,
-        "raio": 40,
-        "suave": 6
-      }
-    },
-    {
-      "id": "ct3tpr",
-      "arquivo": "ct3tpr.webp",
-      "tipo": "foto",
-      "nome": "11b5ef5b-9542-4fb3-bc2d-32a5e4d519c8",
-      "duracao": 3,
-      "inicio": 0,
-      "fim": 3,
-      "velocidade": 1,
-      "remover_silencios": false,
-      "mascara": {
-        "forma": "nenhuma",
-        "x": 0.08,
-        "y": 0.3,
-        "w": 0.84,
-        "h": 0.4,
-        "raio": 40,
-        "suave": 6
-      }
+      },
+      "ajuste": {
+        "modo": "preencher",
+        "zoom": 1,
+        "x": 0,
+        "y": 0,
+        "girar": 0,
+        "espelhar": false,
+        "brilho": 0,
+        "contraste": 1,
+        "saturacao": 1
+      },
+      "volume": 100
     }
   ],
   "audio": {
@@ -197,5 +173,5 @@
   },
   "estado": "rascunho",
   "criado_em": "2026-12-16 13:52",
-  "atualizado_em": "2026-12-16 14:01"
+  "atualizado_em": "2026-12-16 14:13"
 }
