@@ -9,12 +9,16 @@
     {
       "rede": "facebook",
       "quando": "2026-12-16 14:59",
-      "status": "agendado"
+      "status": "publicado",
+      "id": "2440117346790622",
+      "publicado_em": "2026-12-16 15:01"
     },
     {
       "rede": "youtube",
       "quando": "2026-12-16 14:59",
-      "status": "agendado"
+      "status": "publicado",
+      "id": "h5Q3H8SG-80",
+      "publicado_em": "2026-12-16 15:01"
     }
   ]
 }
