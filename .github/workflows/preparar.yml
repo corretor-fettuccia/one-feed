@@ -1,0 +1,35 @@
+name: Preparar páginas de downloads
+
+# Cria as duas páginas de downloads (Releases) usadas pelo One Feed, se ainda não existirem:
+#   entrada — "Vídeos para agendar": onde você envia o vídeo pronto (até 2 GB por arquivo);
+#   videos  — onde o One Feed guarda os vídeos agendados, com o nome do projeto.
+# Roda sozinho uma vez, quando este arquivo chega ao repositório.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/preparar.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Criar as páginas de downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view entrada >/dev/null 2>&1; then
+            gh release create entrada --target "$GITHUB_SHA" --title "Vídeos para agendar" --notes \
+              "Envie aqui o vídeo pronto (Edit > arraste o arquivo > Update release). Depois rode Actions > Agendar vídeo com o nome do arquivo. Um .txt com o mesmo nome do vídeo vira a legenda."
+          fi
+          if ! gh release view videos >/dev/null 2>&1; then
+            gh release create videos --target "$GITHUB_SHA" --title "Vídeos agendados" --notes \
+              "Guardados pelo One Feed. Não precisa mexer aqui."
+          fi
+          echo "## Páginas de downloads prontas" >> "$GITHUB_STEP_SUMMARY"
+          echo "Envie os vídeos em: https://github.com/${GITHUB_REPOSITORY}/releases/tag/entrada" >> "$GITHUB_STEP_SUMMARY"
