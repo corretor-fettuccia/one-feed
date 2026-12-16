@@ -31,8 +31,8 @@
         "girar": 0,
         "espelhar": false,
         "brilho": 0,
-        "contraste": 1,
-        "saturacao": 1
+        "contraste": 0.5,
+        "saturacao": 0
       },
       "volume": 100
     }
