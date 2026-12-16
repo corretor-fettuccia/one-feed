@@ -52,6 +52,8 @@
       let msg = "";
       try { msg = (await r.json()).message || ""; } catch (e) { /* sem corpo */ }
       if (r.status === 401) msg = "a chave de acesso não foi aceita (expirou ou foi apagada).";
+      if (r.status === 403 && /not accessible by personal access token/i.test(msg))
+        msg = "a chave de acesso não tem permissão para isso. Confira se Contents e Actions estão em \"Read and write\" e se o projeto one-feed está marcado na chave.";
       if (r.status === 403 && /rate limit/i.test(msg)) msg = "o GitHub pediu uma pausa (muitos pedidos). Tente em alguns minutos.";
       throw new ErroGitHub(r.status, msg || "erro " + r.status);
     }
