@@ -16,10 +16,10 @@
       "remover_silencios": false,
       "mascara": {
         "forma": "moldura",
-        "x": 0.133,
-        "y": 0.174,
-        "w": 0.418,
-        "h": 0.438,
+        "x": 0.238,
+        "y": 0.256,
+        "w": 0.459,
+        "h": 0.451,
         "raio": 40,
         "suave": 6
       },
