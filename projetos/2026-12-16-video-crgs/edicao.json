@@ -15,7 +15,7 @@
       "velocidade": 1,
       "remover_silencios": false,
       "mascara": {
-        "forma": "nenhuma",
+        "forma": "moldura",
         "x": 0.15000000000000002,
         "y": 0.3,
         "w": 0.7,
