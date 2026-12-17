@@ -162,7 +162,6 @@
       "cor": "#FF7AB6",
       "fundo": "contorno",
       "cor_fundo": "#000000",
-      "animacao": "aparecer",
       "chaves": [
         {
           "t": 0.12,
@@ -196,7 +195,8 @@
           "rot": 0,
           "opacidade": 1
         }
-      ]
+      ],
+      "entrada": "pop"
     }
   ],
   "adesivos": [
