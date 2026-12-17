@@ -16,8 +16,8 @@
       "remover_silencios": false,
       "mascara": {
         "forma": "moldura",
-        "x": 0.238,
-        "y": 0.256,
+        "x": 0.248,
+        "y": 0.253,
         "w": 0.459,
         "h": 0.451,
         "raio": 40,
