@@ -129,7 +129,14 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .camada-textos .texto-sobre.estatico { pointer-events: none; cursor: default; }
 .texto-sobre { position: absolute; white-space: pre; text-align: center; line-height: 1.15; cursor: move; user-select: none; touch-action: none; transform-origin: 50% 50%; }
 .gif-sobre img { pointer-events: none; }
-.texto-sobre.sel { outline: 2px dashed #C9A8E8; outline-offset: 6px; }
+.texto-sobre.sel { outline: calc(2px * var(--inv, 1)) dashed #FFD54A; outline-offset: calc(4px * var(--inv, 1)); }
+.alca-obj { position: absolute; width: 14px; height: 14px; background: #FFD54A; border: 1.5px solid #14141B; border-radius: 3px; transform: scale(var(--inv, 1)); z-index: 2; touch-action: none; }
+.alca-obj.c-nw { left: calc(-11px * var(--inv, 1)); top: calc(-11px * var(--inv, 1)); cursor: nwse-resize; }
+.alca-obj.c-ne { right: calc(-11px * var(--inv, 1)); top: calc(-11px * var(--inv, 1)); cursor: nesw-resize; }
+.alca-obj.c-se { right: calc(-11px * var(--inv, 1)); bottom: calc(-11px * var(--inv, 1)); cursor: nwse-resize; }
+.alca-obj.c-sw { left: calc(-11px * var(--inv, 1)); bottom: calc(-11px * var(--inv, 1)); cursor: nesw-resize; }
+.alca-girar { position: absolute; left: 50%; top: calc(-34px * var(--inv, 1)); width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #fff; border: 2px solid #FFD54A; transform: scale(var(--inv, 1)); cursor: grab; touch-action: none; z-index: 2; }
+.alca-girar::after { content: ""; position: absolute; left: 50%; top: 14px; width: 2px; height: 16px; margin-left: -1px; background: #FFD54A; }
 .fontes-texto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .fontes-texto button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 10px; border: 1px solid var(--linha); background: var(--campo); color: var(--texto); }
 .fontes-texto button.ativa { border: 2px solid var(--roxo-forte); }

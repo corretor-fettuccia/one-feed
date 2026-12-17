@@ -971,6 +971,38 @@
     ctx.restore();
   }
 
+  /* Moldura com alças em volta da imagem do clipe escolhido (para aumentar, diminuir e mover na prévia). */
+  function desenharAlcasClipe(ctx, seg, el, sw, sh, cw, ch, local) {
+    P.alcasClipe = null;
+    if (S.tela !== "editar" || S.abaDir === "mascara" || S.ultimo !== "clipe" || seg.clipe.id !== S.sel || P.tocando) return;
+    const m = seg.clipe.mascara || {};
+    const [bx, by, bw, bh] = (m.forma && m.forma !== "nenhuma" && m.forma !== "pessoa") ? caixaDaMascara(m, cw, ch) : [0, 0, cw, ch];
+    const a = E.ajusteNoTempo(Object.assign({}, AJUSTE_PADRAO, seg.clipe.ajuste || {}), local);
+    const girado = a.girar === 90 || a.girar === 270;
+    const rw = girado ? sh : sw, rh = girado ? sw : sh;
+    const esc = (a.modo === "caber" ? Math.min(bw / rw, bh / rh) : Math.max(bw / rw, bh / rh)) * (a.zoom || 1);
+    const cx = bx + bw / 2 + (a.x || 0) * bw, cy = by + bh / 2 + (a.y || 0) * bh;
+    const hw = rw * esc / 2, hh = rh * esc / 2, ang = (a.rot || 0) * Math.PI / 180;
+    const cantos = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([x, y]) => [cx + x * Math.cos(ang) - y * Math.sin(ang), cy + x * Math.sin(ang) + y * Math.cos(ang)]);
+    // alças sempre visíveis: nos cantos da parte da imagem que aparece na tela
+    const xs = cantos.map((p) => p[0]), ys = cantos.map((p) => p[1]);
+    const d = 10 * P.escala;
+    const x0 = Math.max(Math.min(...xs), bx, 0) + d, x1 = Math.min(Math.max(...xs), bx + bw, cw) - d;
+    const y0 = Math.max(Math.min(...ys), by, 0) + d, y1 = Math.min(Math.max(...ys), by + bh, ch) - d;
+    ctx.save();
+    ctx.strokeStyle = "#FFD54A"; ctx.lineWidth = 2 * P.escala; ctx.setLineDash([8 * P.escala, 6 * P.escala]);
+    ctx.beginPath(); cantos.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.stroke();
+    ctx.setLineDash([]);
+    const alcas = x1 > x0 && y1 > y0 ? [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] : [];
+    const t = 9 * P.escala;
+    for (const [x, y] of alcas) {
+      ctx.fillStyle = "#FFD54A"; ctx.fillRect(x - t, y - t, 2 * t, 2 * t);
+      ctx.strokeStyle = "#14141B"; ctx.lineWidth = 1.5 * P.escala; ctx.strokeRect(x - t, y - t, 2 * t, 2 * t);
+    }
+    ctx.restore();
+    P.alcasClipe = { alcas, centro: [cx, cy] };
+  }
+
   function caixaDaMascara(m, cw, ch) {
     if (m.forma === "faixa") { const hh = m.h ?? 0.4; return [0, (m.y ?? (1 - hh) / 2) * ch, cw, hh * ch]; }
     return [(m.x ?? 0.08) * cw, (m.y ?? 0.3) * ch, (m.w ?? 0.84) * cw, (m.h ?? 0.4) * ch];
@@ -1026,6 +1058,7 @@
             ctx.restore();
           }
         }
+        desenharAlcasClipe(ctx, seg, el, sw, sh, cw, ch, localClipe);
         // opacidade do clipe (transições para o preto), igual a onefeed/render.py
         const aj = seg.clipe.ajuste || {};
         if ((aj.chaves && aj.chaves.length) || (aj.opacidade != null && aj.opacidade < 1)) {
@@ -1106,7 +1139,10 @@
           el = h("div", { class: classe, "data-id": x.id, "data-tipo": "texto" }, h("span", {}, x.texto));
           estiloDoTexto(el, x, escala);
         }
-        if (S.tela === "editar") ligarArrastoCamada(el, tipo, x);
+        if (S.tela === "editar") {
+          ligarArrastoCamada(el, tipo, x);
+          if (x.id === sel) el.append(...alcasDaCamada(el, tipo, x));
+        }
         return el;
       }));
     }
@@ -1119,6 +1155,7 @@
       el.style.top = e.y * 100 + "%";
       el.style.opacity = String(e.opacidade);
       el.style.transform = `translate(-50%, -50%) rotate(${e.rot}deg) scale(${e.escala})`;
+      el.style.setProperty("--inv", String(1 / Math.max(0.05, e.escala)));
       if (el.dataset.tipo === "texto") {
         const texto = String(x.texto || "");
         const n = e.letras >= 1 ? texto.length : Math.floor(texto.length * e.letras);
@@ -1126,6 +1163,50 @@
         if (el.firstChild && el.firstChild.textContent !== parte) el.firstChild.textContent = parte;
       }
     }
+  }
+
+  /* Alças de um texto ou GIF escolhido: cantos aumentam ou diminuem, a bolinha de cima gira. */
+  function alcasDaCamada(el, tipo, x) {
+    const centro = () => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    const cantos = ["nw", "ne", "se", "sw"].map((lado) => {
+      const a = h("span", { class: "alca-obj c-" + lado, title: "Arraste para aumentar ou diminuir" });
+      a.addEventListener("pointerdown", (ev) => {
+        ev.stopPropagation(); ev.preventDefault();
+        const alvo = alvoDaCamada(x), [cx, cy] = centro();
+        const d0 = Math.max(4, Math.hypot(ev.clientX - cx, ev.clientY - cy)), e0 = valorAtual(alvo, "escala");
+        a.setPointerCapture(ev.pointerId);
+        a.onpointermove = (e2) => {
+          const v = Math.max(0.1, Math.min(6, e0 * Math.hypot(e2.clientX - cx, e2.clientY - cy) / d0));
+          definirAnimavel(alvo, "escala", Math.round(v * 1000) / 1000);
+          if (UI.atualizarCamada) UI.atualizarCamada();
+        };
+        a.onpointerup = () => { a.onpointermove = null; mudou(); if ((x.chaves || []).length) desenharDireita(); };
+      });
+      return a;
+    });
+    const girar = h("span", { class: "alca-girar", title: "Arraste para girar" });
+    girar.addEventListener("pointerdown", (ev) => {
+      ev.stopPropagation(); ev.preventDefault();
+      const alvo = alvoDaCamada(x), [cx, cy] = centro();
+      const ang0 = Math.atan2(ev.clientY - cy, ev.clientX - cx), r0 = valorAtual(alvo, "rot");
+      girar.setPointerCapture(ev.pointerId);
+      girar.onpointermove = (e2) => {
+        let v = r0 + (Math.atan2(e2.clientY - cy, e2.clientX - cx) - ang0) * 180 / Math.PI;
+        v = ((v + 540) % 360) - 180;
+        for (const alvoAng of [-180, -90, 0, 90, 180]) if (Math.abs(v - alvoAng) < 4) v = alvoAng;  // gruda nos ângulos retos
+        definirAnimavel(alvo, "rot", Math.round(v));
+        if (UI.atualizarCamada) UI.atualizarCamada();
+      };
+      girar.onpointerup = () => { girar.onpointermove = null; mudou(); if ((x.chaves || []).length) desenharDireita(); };
+    });
+    el.addEventListener("wheel", (ev) => {
+      ev.preventDefault();
+      const alvo = alvoDaCamada(x);
+      definirAnimavel(alvo, "escala", Math.round(Math.max(0.1, Math.min(6, valorAtual(alvo, "escala") * Math.exp(-ev.deltaY * 0.0015))) * 1000) / 1000);
+      if (UI.atualizarCamada) UI.atualizarCamada();
+      clearTimeout(el._roda); el._roda = setTimeout(() => mudou(), 400);
+    }, { passive: false });
+    return [...cantos, girar];
   }
 
   function ligarArrastoCamada(el, tipo, x) {
@@ -1224,15 +1305,36 @@
       const m = c.mascara || {};
       return (m.forma && m.forma !== "nenhuma" && m.forma !== "pessoa") ? caixaDaMascara(m, 1, 1) : [0, 0, 1, 1];
     };
+    const ponteiros = new Map();
     canvas.addEventListener("pointerdown", (ev) => {
-      if (S.abaDir === "ajustar") {
-        const c = clipeNaPrevia();
-        if (!c) return avisar("Ponha a prévia em cima do clipe escolhido para ajustar.");
+      if (S.abaDir !== "mascara") {
+        const seg = P.segs[indiceEm(P.tempo)];
+        if (!seg) return;
+        const c = seg.clipe;
+        // tocar no vídeo escolhe o clipe que está aparecendo
+        if (S.sel !== c.id || S.ultimo !== "clipe" || (S.abaDir !== "ajustar" && S.abaDir !== "corte")) {
+          S.sel = c.id; S.ultimo = "clipe"; S.abaDir = "ajustar";
+          atualizarMidias(); desenharDireita(); desenharLinhaTempo();
+        }
         const r = canvas.getBoundingClientRect();
+        const k = canvas.width / r.width;
+        const px = (ev.clientX - r.left) * k, py = (ev.clientY - r.top) * k;
         const alvo = alvoDoClipe(c);
-        P.arrasto = { ajuste: true, px: (ev.clientX - r.left) / r.width, py: (ev.clientY - r.top) / r.height, a0: { x: valorAtual(alvo, "x"), y: valorAtual(alvo, "y") }, alvo, caixa: caixaConteudo(c) };
+        ponteiros.set(ev.pointerId, [ev.clientX, ev.clientY]);
         canvas.setPointerCapture(ev.pointerId);
         ev.preventDefault();
+        if (ponteiros.size === 2) {  // pinça (dois dedos): aumentar ou diminuir
+          const [p1, p2] = [...ponteiros.values()];
+          P.arrasto = { pinca: true, d0: Math.hypot(p1[0] - p2[0], p1[1] - p2[1]), z0: valorAtual(alvo, "zoom"), alvo };
+          return;
+        }
+        const alca = P.alcasClipe && P.alcasClipe.alcas.find(([x, y]) => Math.abs(px - x) < 16 * P.escala && Math.abs(py - y) < 16 * P.escala);
+        if (alca) {
+          const [cx, cy] = P.alcasClipe.centro;
+          P.arrasto = { zoomAlca: true, centro: [cx / k + r.left, cy / k + r.top], d0: Math.max(4, Math.hypot(px - cx, py - cy) / k), z0: valorAtual(alvo, "zoom"), alvo };
+          return;
+        }
+        P.arrasto = { ajuste: true, px: (ev.clientX - r.left) / r.width, py: (ev.clientY - r.top) / r.height, a0: { x: valorAtual(alvo, "x"), y: valorAtual(alvo, "y") }, alvo, caixa: caixaConteudo(c) };
         return;
       }
       if (S.abaDir !== "mascara") return;
@@ -1256,7 +1358,22 @@
       if (!c) return;
       const r = canvas.getBoundingClientRect();
       const dx = (ev.clientX - r.left) / r.width - P.arrasto.px, dy = (ev.clientY - r.top) / r.height - P.arrasto.py;
+      if (P.arrasto.pinca || P.arrasto.zoomAlca) {
+        let fator;
+        if (P.arrasto.pinca) {
+          ponteiros.set(ev.pointerId, [ev.clientX, ev.clientY]);
+          if (ponteiros.size < 2) return;
+          const [p1, p2] = [...ponteiros.values()];
+          fator = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]) / Math.max(4, P.arrasto.d0);
+        } else {
+          fator = Math.hypot(ev.clientX - P.arrasto.centro[0], ev.clientY - P.arrasto.centro[1]) / P.arrasto.d0;
+        }
+        definirAnimavel(P.arrasto.alvo, "zoom", Math.round(Math.max(0.3, Math.min(4, P.arrasto.z0 * fator)) * 1000) / 1000);
+        if (UI.atualizarAjuste) UI.atualizarAjuste();
+        return;
+      }
       if (P.arrasto.ajuste) {
+        if (ponteiros.size > 1) return;
         const [, , bw, bh] = P.arrasto.caixa;
         definirAnimavel(P.arrasto.alvo, "x", Math.round(Math.max(-1.5, Math.min(1.5, P.arrasto.a0.x + dx / bw)) * 1000) / 1000);
         definirAnimavel(P.arrasto.alvo, "y", Math.round(Math.max(-1.5, Math.min(1.5, P.arrasto.a0.y + dy / bh)) * 1000) / 1000);
@@ -1275,10 +1392,13 @@
       }
       for (const k of ["x", "y", "w", "h"]) if (m[k] != null) m[k] = Math.round(m[k] * 1000) / 1000;
     });
-    const soltar = () => { if (P.arrasto) { P.arrasto = null; mudou(); } };
+    const soltar = (ev) => {
+      ponteiros.delete(ev.pointerId);
+      if (P.arrasto && (ponteiros.size === 0 || !P.arrasto.pinca)) { const tinhaPontos = P.arrasto.alvo && (P.arrasto.alvo.obj.chaves || []).length; P.arrasto = null; mudou(); if (tinhaPontos) desenharDireita(); }
+    };
     let timerRoda = null;
     canvas.addEventListener("wheel", (ev) => {
-      if (S.abaDir !== "ajustar") return;
+      if (S.abaDir === "mascara" || S.ultimo !== "clipe") return;
       const c = clipeNaPrevia();
       if (!c) return;
       ev.preventDefault();
