@@ -16,14 +16,14 @@
       "remover_silencios": false,
       "mascara": {
         "forma": "texto",
-        "x": 0.05,
-        "y": 0.194,
+        "x": 0.125,
+        "y": 0.457,
         "w": 0.9,
         "h": 0.258,
         "raio": 40,
         "suave": 40,
         "inverter": false,
-        "texto": "CASA"
+        "texto": "caa"
       },
       "ajuste": {
         "modo": "preencher",
