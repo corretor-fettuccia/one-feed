@@ -21,7 +21,7 @@
         "w": 0.459,
         "h": 0.258,
         "raio": 40,
-        "suave": 0,
+        "suave": 40,
         "inverter": false
       },
       "ajuste": {
