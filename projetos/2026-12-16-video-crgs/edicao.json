@@ -15,11 +15,11 @@
       "velocidade": 1,
       "remover_silencios": false,
       "mascara": {
-        "forma": "moldura",
+        "forma": "circulo",
         "x": 0.15000000000000002,
         "y": 0.3,
         "w": 0.7,
-        "h": 0.394,
+        "h": 0.7,
         "raio": 40,
         "suave": 6
       },
