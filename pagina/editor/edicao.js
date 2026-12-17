@@ -154,7 +154,7 @@
 
   // ---------- animação: mesmas contas de onefeed/animacao.py ----------
   const PROPS_CAMADA = { x: 0.5, y: 0.4, escala: 1, rot: 0, opacidade: 1 };
-  const PROPS_CLIPE = { zoom: 1, x: 0, y: 0, rot: 0 };
+  const PROPS_CLIPE = { zoom: 1, x: 0, y: 0, rot: 0, opacidade: 1 };
   const DUR_ENTRADA = 0.4, DUR_SAIDA = 0.35;
   const lim = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const suave = (p) => { p = lim(p); return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; };
@@ -221,8 +221,10 @@
   function ajusteNoTempo(ajuste, local) {
     const a = Object.assign({}, ajuste || {});
     for (const [k, padrao] of Object.entries(PROPS_CLIPE)) {
-      const base = k === "zoom" ? (+((ajuste || {}).zoom) || 1) : (+((ajuste || {})[k]) || 0);
-      a[k] = valorChave((ajuste || {}).chaves, k, local, base === undefined ? padrao : base);
+      const bruto = (ajuste || {})[k];
+      let base = bruto == null ? padrao : +bruto;
+      if (k === "zoom" && !base) base = 1;
+      a[k] = valorChave((ajuste || {}).chaves, k, local, base);
     }
     return a;
   }

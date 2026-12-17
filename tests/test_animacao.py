@@ -22,14 +22,14 @@ CAMADAS = [
         ("zoom", "nenhuma", "nenhum", []),
     ]
 ] + [{"inicio": 0.5, "fim": 2.5, "animacao": "pop"}]
-AJUSTE = {"zoom": 1.2, "x": 0, "chaves": [{"t": 0, "zoom": 1, "x": -0.2, "y": 0, "rot": 0},
-                                         {"t": 2, "zoom": 2, "x": 0.3, "y": 0.1, "rot": 15}]}
+AJUSTE = {"zoom": 1.2, "x": 0, "chaves": [{"t": 0, "zoom": 1, "x": -0.2, "y": 0, "rot": 0, "opacidade": 0},
+                                         {"t": 2, "zoom": 2, "x": 0.3, "y": 0.1, "rot": 15, "opacidade": 1}]}
 
 
 def py():
     return {
         "camadas": [[{k: round(v, 4) for k, v in an.estado_camada(c, t).items()} for t in TEMPOS] for c in CAMADAS],
-        "clipe": [{k: round(an.ajuste_no_tempo(AJUSTE, t)[k], 4) for k in ("zoom", "x", "y", "rot")} for t in TEMPOS],
+        "clipe": [{k: round(an.ajuste_no_tempo(AJUSTE, t)[k], 4) for k in ("zoom", "x", "y", "rot", "opacidade")} for t in TEMPOS],
     }
 
 
@@ -40,7 +40,7 @@ const T = {json.dumps(TEMPOS)}, C = {json.dumps(CAMADAS)}, A = {json.dumps(AJUST
 const r4 = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round(v * 1e4) / 1e4]));
 console.log(JSON.stringify({{
   camadas: C.map(c => T.map(t => r4(E.estadoCamada(c, t)))),
-  clipe: T.map(t => {{ const a = E.ajusteNoTempo(A, t); return r4({{zoom: a.zoom, x: a.x, y: a.y, rot: a.rot}}); }}),
+  clipe: T.map(t => {{ const a = E.ajusteNoTempo(A, t); return r4({{zoom: a.zoom, x: a.x, y: a.y, rot: a.rot, opacidade: a.opacidade}}); }}),
 }}));"""
     return json.loads(subprocess.run(["node", "-e", codigo], capture_output=True, text=True, check=True).stdout)
 

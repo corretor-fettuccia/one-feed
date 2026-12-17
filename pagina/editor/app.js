@@ -863,6 +863,77 @@
         } }, "Tirar a animação") : null));
   }
 
+  // ---------- transições prontas (criam pontos de animação no começo ou no fim do clipe) ----------
+  const TRANS_ENTRADA = [["preto", "Aparecer do preto"], ["zoom", "Zoom"], ["direita", "Da direita"], ["esquerda", "Da esquerda"], ["baixo", "De baixo"], ["girar", "Girando"]];
+  const TRANS_SAIDA = [["preto", "Sumir no preto"], ["zoom", "Zoom"], ["esquerda", "Para a esquerda"], ["direita", "Para a direita"], ["cima", "Para cima"], ["girar", "Girando"]];
+
+  function estadoDaTransicao(tipo, base) {
+    const e = Object.assign({}, base);
+    if (tipo === "preto") e.opacidade = 0;
+    else if (tipo === "zoom") { e.zoom = base.zoom * 1.7; e.opacidade = 0; }
+    else if (tipo === "direita") { e.x = base.x + 1; e.opacidade = 0; }
+    else if (tipo === "esquerda") { e.x = base.x - 1; e.opacidade = 0; }
+    else if (tipo === "baixo") { e.y = base.y + 1; e.opacidade = 0; }
+    else if (tipo === "cima") { e.y = base.y - 1; e.opacidade = 0; }
+    else if (tipo === "girar") { e.rot = base.rot - 90; e.zoom = base.zoom * 0.3; e.opacidade = 0; }
+    return e;
+  }
+
+  function aplicarTransicao(c, lado, tipo, dur) {
+    const a = c.ajuste;
+    const L = Math.max(0.2, fimDoClipe(c) - inicioDoClipe(c));
+    const d = Math.min(dur, L / 2);
+    a.chaves = (a.chaves || []).filter((k) => (lado === "entrada" ? k.t > d + 0.01 : k.t < L - d - 0.01));
+    if (tipo === "nenhuma") { mudou(); desenharDireita(); return; }
+    const valores = (t) => {
+      const v = {};
+      for (const p of Object.keys(E.PROPS_CLIPE)) v[p] = Math.round(E.valorChave(a.chaves, p, t, a[p] == null ? E.PROPS_CLIPE[p] : +a[p]) * 1000) / 1000;
+      return v;
+    };
+    if (lado === "entrada") {
+      const normal = valores(d);
+      a.chaves.push(Object.assign({ t: 0 }, estadoDaTransicao(tipo, normal)), Object.assign({ t: Math.round(d * 100) / 100 }, normal));
+    } else {
+      const t1 = Math.round((L - d) * 100) / 100, normal = valores(t1);
+      a.chaves.push(Object.assign({ t: t1 }, normal), Object.assign({ t: Math.round(L * 100) / 100 }, estadoDaTransicao(tipo, normal)));
+    }
+    a.chaves.sort((x, y) => x.t - y.t);
+    c[lado === "entrada" ? "transicao_entrada" : "transicao_saida"] = tipo;
+    mudou(); desenharDireita();
+    const inicio = inicioDoClipe(c);
+    buscar(lado === "entrada" ? inicio : Math.max(inicio, inicio + L - d - 0.3));
+    alternarTocar(true);
+  }
+
+  function secaoTransicoes(c) {
+    const dur = h("select", { "aria-label": "Duração da transição", class: "caixa", style: { width: "auto" } },
+      ...[[0.3, "0,3 s"], [0.5, "0,5 s"], [0.8, "0,8 s"], [1.2, "1,2 s"]].map(([v, n]) => h("option", { value: v, selected: v === (c.transicao_dur || 0.5) }, n)));
+    dur.addEventListener("change", () => { c.transicao_dur = parseFloat(dur.value); mudou(); });
+    const grupo = (lado, lista, atual) => h("div", { class: "linha" },
+      ...[["nenhuma", "Nenhuma"], ...lista].map(([id, nome]) => h("button", { class: "pilula" + ((atual || "nenhuma") === id ? " ativa" : ""),
+        onclick: () => aplicarTransicao(c, lado, id, parseFloat(dur.value)) }, nome)));
+    return h("div", { class: "cartao coluna", style: { gap: "10px" } },
+      h("strong", {}, "Transição do clipe"),
+      h("span", { class: "apagado pequeno" }, "Cria os pontos de animação no começo ou no fim do clipe. Depois dá para ajustar cada ponto."),
+      h("label", { class: "linha pequeno" }, "Duração", dur),
+      h("span", { class: "campo" }, "Entrada"), grupo("entrada", TRANS_ENTRADA, c.transicao_entrada),
+      h("span", { class: "campo" }, "Saída"), grupo("saida", TRANS_SAIDA, c.transicao_saida));
+  }
+
+  // marca ou apaga um ponto no elemento escolhido (botão ◆ da linha do tempo e tecla K)
+  function alternarPonto() {
+    const camada = (S.ultimo === "texto" || S.ultimo === "gif") ? camadaSel() : null;
+    const c = camada ? null : clipeSel();
+    const alvo = camada ? alvoDaCamada(camada) : c ? alvoDoClipe(c) : null;
+    if (!alvo) return avisar("Escolha um clipe, uma foto, um texto ou um GIF primeiro.");
+    if (!alvo.dentro) return avisar("Ponha o cursor dentro do tempo do elemento escolhido.");
+    const aqui = chaveAqui(alvo);
+    if (aqui) { alvo.obj.chaves = alvo.obj.chaves.filter((k) => k !== aqui); avisar("Ponto apagado."); }
+    else { marcarPonto(alvo); avisar("Ponto marcado. Mude o cursor de lugar e ajuste o elemento para criar o movimento."); }
+    if (!camada) S.abaDir = "ajustar";
+    mudou(); desenharDireita();
+  }
+
   function ajustePadrao(a) {
     return a.modo !== "caber" && Math.abs((a.zoom ?? 1) - 1) < 1e-3 && !a.x && !a.y;
   }
@@ -955,6 +1026,12 @@
             ctx.restore();
           }
         }
+        // opacidade do clipe (transições para o preto), igual a onefeed/render.py
+        const aj = seg.clipe.ajuste || {};
+        if ((aj.chaves && aj.chaves.length) || (aj.opacidade != null && aj.opacidade < 1)) {
+          const op = E.ajusteNoTempo(aj, localClipe).opacidade;
+          if (op < 0.999) { ctx.save(); ctx.fillStyle = `rgba(0,0,0,${(1 - Math.max(0, op)).toFixed(3)})`; ctx.fillRect(0, 0, cw, ch); ctx.restore(); }
+        }
       }
     }
     P.aviso.textContent = aviso;
@@ -998,6 +1075,7 @@
   function adesivoSel() { return (S.ed.adesivos || []).find((x) => x.id === S.selAdesivo) || null; }
   function camadaSel() { return textoSel() || adesivoSel(); }
   function selecionarCamada(tipo, id) {
+    S.ultimo = tipo;
     S.selTexto = tipo === "texto" ? id : null;
     S.selAdesivo = tipo === "gif" ? id : null;
     S.abaDir = tipo === "gif" ? "gif" : "texto";
@@ -1079,7 +1157,7 @@
       entrada: "aparecer", saida: "nenhuma", continuo: "nenhum", escala: 1, rot: 0, opacidade: 1, chaves: [] };
     if (x.fim - x.inicio < 0.5) x.fim = x.inicio + 3;
     S.ed.textos.push(x);
-    S.selTexto = x.id; S.selAdesivo = null; S.abaDir = "texto";
+    S.selTexto = x.id; S.selAdesivo = null; S.abaDir = "texto"; S.ultimo = "texto";
     mudou(); desenharDireita();
     buscar(inicio + 0.35);
     setTimeout(() => { const campo = document.getElementById("texto-campo"); if (campo) { campo.focus(); campo.select(); } }, 50);
@@ -1234,6 +1312,7 @@
     else if ((ev.key === "Delete" || ev.key === "Backspace") && S.abaDir === "gif" && adesivoSel()) { ev.preventDefault(); removerAdesivo(adesivoSel()); }
     else if ((ev.key === "Delete" || ev.key === "Backspace") && c) { ev.preventDefault(); removerClipe(c); }
     else if (ev.key === "t" || ev.key === "T") { ev.preventDefault(); adicionarTexto(); }
+    else if (ev.key === "k" || ev.key === "K") { ev.preventDefault(); alternarPonto(); }
     else if ((ev.key === "s" || ev.key === "S") && c) { ev.preventDefault(); dividirNoCursor(c); }
     else if (ev.key === "+" || ev.key === "=") mudarZoom(1.5);
     else if (ev.key === "-") mudarZoom(1 / 1.5);
@@ -1353,6 +1432,7 @@
 
   function selecionar(id, irPara) {
     S.sel = id;
+    S.ultimo = "clipe";
     if (irPara) {
       const seg = E.segmentos(S.ed, S.tr).find((s) => s.clipe.id === id);
       if (seg) buscar(seg.saida_ini + 0.01);
@@ -1629,7 +1709,7 @@
     const a = c.ajuste;
     const alvo = () => alvoDoClipe(c);
     const controles = [];
-    const animaveis = new Set(["zoom", "x", "y", "rot"]);
+    const animaveis = new Set(["zoom", "x", "y", "rot", "opacidade"]);
     const ler = (chave) => (animaveis.has(chave) ? valorAtual(alvo(), chave) : a[chave]);
     const linha = (rotulo, chave, min, max, passo, mult, mostrar) => {
       const saida = h("span", { class: "apagado" });
@@ -1656,12 +1736,14 @@
       linha("Posição na horizontal", "x", -100, 100, 1, 100, sinal),
       linha("Posição na vertical", "y", -100, 100, 1, 100, sinal),
       linha("Rotação", "rot", -180, 180, 1, 1, graus),
+      linha("Opacidade", "opacidade", 0, 100, 1, 100, pct),
       secaoPontos(alvo(), inicioDoClipe(c), "o clipe"),
+      secaoTransicoes(c),
       h("div", { class: "linha" },
         h("button", { class: "btn", onclick: () => { a.girar = (a.girar + 270) % 360; mudou(); desenharDireita(); } }, "↺ 90°"),
         h("button", { class: "btn", onclick: () => { a.girar = (a.girar + 90) % 360; mudou(); desenharDireita(); } }, "90° ↻"),
         h("button", { class: "btn" + (a.espelhar ? " principal" : ""), "aria-pressed": String(!!a.espelhar), onclick: () => { a.espelhar = !a.espelhar; mudou(); desenharDireita(); } }, "Espelhar")),
-      h("button", { class: "btn", onclick: () => { Object.assign(a, { zoom: 1, x: 0, y: 0, rot: 0, chaves: [] }); mudou(); desenharDireita(); } }, "Centralizar e tirar zoom e giro"),
+      h("button", { class: "btn", onclick: () => { Object.assign(a, { zoom: 1, x: 0, y: 0, rot: 0, opacidade: 1, chaves: [] }); mudou(); desenharDireita(); } }, "Voltar ao normal (sem zoom, giro e animação)"),
       h("h2", { style: { marginTop: "8px" } }, "Cor"),
       linha("Brilho", "brilho", -40, 40, 1, 100, sinal),
       linha("Contraste", "contraste", 50, 180, 1, 100, pct),
@@ -1789,7 +1871,7 @@
       x: 0.5, y: 0.3, largura: 0.4, escala: 1, rot: 0, opacidade: 1, entrada: "pop", saida: "nenhuma", continuo: "nenhum", chaves: [] };
     if (x.fim - x.inicio < 0.5) x.fim = x.inicio + 3;
     S.ed.adesivos.push(x);
-    S.selAdesivo = x.id; S.selTexto = null; S.abaDir = "gif";
+    S.selAdesivo = x.id; S.selTexto = null; S.abaDir = "gif"; S.ultimo = "gif";
     mudou(); desenharDireita();
     buscar(inicio + 0.4);
   }
@@ -2106,6 +2188,7 @@
           ev.stopPropagation();
           const r = b.parentElement.getBoundingClientRect();
           const t = (ev.clientX - r.left) / pps;
+          S.ultimo = "clipe";
           if (S.sel !== c.id) selecionar(c.id, false);
           buscar(t);
         } });
@@ -2256,6 +2339,7 @@
       h("span", { class: "divisor" }),
       h("button", { class: "btn ferramenta", title: "Pôr um texto no ponto do cursor (T)", onclick: adicionarTexto }, icone("texto", 16), "Texto"),
       h("button", { class: "btn ferramenta", title: "Pôr um GIF ou adesivo", onclick: () => { S.selAdesivo = null; S.abaDir = "gif"; desenharDireita(); } }, icone("gif", 16), "GIF"),
+      h("button", { class: "btn ferramenta", title: "Marcar ou apagar um ponto de animação no elemento escolhido, no cursor (K)", onclick: alternarPonto }, icone("losango", 16, "#FFD54A"), "Ponto"),
       h("button", { class: "btn ferramenta", disabled: !c, title: "Dividir o clipe no cursor (S)", onclick: () => c && dividirNoCursor(c) }, icone("tesoura", 16), "Dividir"),
       h("button", { class: "btn ferramenta", disabled: !c, title: "Duplicar o clipe", onclick: () => c && duplicarClipe(c) }, icone("copiar", 16), "Duplicar"),
       h("button", { class: "btn ferramenta perigo", disabled: !c, title: "Apagar o clipe (Delete)", onclick: () => c && removerClipe(c) }, icone("lixo", 16), "Apagar"),

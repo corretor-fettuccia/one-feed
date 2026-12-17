@@ -331,6 +331,8 @@ def renderizar_trecho_quadros(seg, origem, pasta, n, largura, altura, volume_ori
                 if moldura is not None:
                     area = quadro[by:by + BH, bx:bx + BW]
                     quadro[by:by + BH, bx:bx + BW] = moldura[0] * moldura[1] + area * (1 - moldura[1])
+            if a.get("opacidade", 1) < 0.999:  # some no preto (transição)
+                quadro = quadro * max(0.0, float(a["opacidade"]))
             escritor.stdin.write(np.clip(quadro, 0, 255).astype(np.uint8).tobytes())
     finally:
         leitor.stdout.close()

@@ -13,7 +13,7 @@ Clipes guardam em ajuste.chaves: [{"t": segundos desde o início do clipe no ví
 import math
 
 PROPS_CAMADA = {"x": 0.5, "y": 0.4, "escala": 1.0, "rot": 0.0, "opacidade": 1.0}
-PROPS_CLIPE = {"zoom": 1.0, "x": 0.0, "y": 0.0, "rot": 0.0}
+PROPS_CLIPE = {"zoom": 1.0, "x": 0.0, "y": 0.0, "rot": 0.0, "opacidade": 1.0}
 DUR_ENTRADA = 0.4
 DUR_SAIDA = 0.35
 
@@ -127,7 +127,10 @@ def ajuste_no_tempo(ajuste, local):
     chaves = (ajuste or {}).get("chaves") or []
     saida = dict(ajuste or {})
     for k, padrao in PROPS_CLIPE.items():
-        base = float((ajuste or {}).get(k, padrao) or 0) if k != "zoom" else float((ajuste or {}).get(k, 1) or 1)
+        bruto = (ajuste or {}).get(k)
+        base = padrao if bruto is None else float(bruto)
+        if k == "zoom" and not base:
+            base = 1.0
         saida[k] = valor_chave(chaves, k, local, base)
     return saida
 
@@ -136,4 +139,7 @@ def clipe_animado(clipe):
     """O clipe precisa ser montado quadro a quadro (rotação livre ou 2 ou mais pontos de animação)?"""
     a = clipe.get("ajuste") or {}
     chaves = a.get("chaves") or []
-    return len(chaves) >= 2 or abs(float(a.get("rot") or 0)) > 0.01 or any(abs(float(c.get("rot") or 0)) > 0.01 for c in chaves)
+    girado = abs(float(a.get("rot") or 0)) > 0.01 or any(abs(float(c.get("rot") or 0)) > 0.01 for c in chaves)
+    transparente = (a.get("opacidade") is not None and float(a["opacidade"]) < 0.999) or any(
+        c.get("opacidade") is not None and float(c["opacidade"]) < 0.999 for c in chaves)
+    return len(chaves) >= 2 or girado or transparente
