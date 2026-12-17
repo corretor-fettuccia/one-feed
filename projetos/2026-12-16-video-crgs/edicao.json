@@ -44,14 +44,6 @@
             "opacidade": 1
           },
           {
-            "t": 0.35,
-            "zoom": 1.191,
-            "x": -0.181,
-            "y": 0.049,
-            "rot": 0,
-            "opacidade": 1
-          },
-          {
             "t": 0.4,
             "zoom": 1.191,
             "x": -0.181,
@@ -108,7 +100,13 @@
     "posicao": "embaixo",
     "palavras_por_vez": 3,
     "tamanho": 70,
-    "correcoes": {}
+    "correcoes": {},
+    "animacao": {
+      "entrada": "nenhuma",
+      "saida": "nenhuma",
+      "destaque": "cor",
+      "duracao": 0.25
+    }
   },
   "capa": {
     "tempo": 0.5,
@@ -153,7 +151,7 @@
   },
   "estado": "agendado",
   "criado_em": "2026-12-16 13:52",
-  "atualizado_em": "2026-12-16 22:32",
+  "atualizado_em": "2026-12-16 22:37",
   "montagem_pedida_em": "2026-12-16T17:59:03.659Z",
   "renderizado_em": "2026-12-16 15:00",
   "duracao_final": 16.2,
@@ -206,26 +204,6 @@
       ],
       "entrada": "zoom",
       "continuo": "pulsar"
-    },
-    {
-      "id": "t84ad7",
-      "texto": "Seu texto aqui",
-      "inicio": 0,
-      "fim": 3,
-      "x": 0.5,
-      "y": 0.4,
-      "fonte": "manuscrita",
-      "tamanho": 98,
-      "cor": "#5FD3A0",
-      "fundo": "contorno",
-      "cor_fundo": "#000000",
-      "entrada": "pop",
-      "saida": "descer",
-      "continuo": "flutuar",
-      "escala": 1,
-      "rot": 0,
-      "opacidade": 1,
-      "chaves": []
     }
   ],
   "adesivos": [
