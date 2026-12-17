@@ -74,7 +74,8 @@
         "modo": "inteligente"
       },
       "fundo": {
-        "tipo": "desfocado"
+        "tipo": "cor",
+        "cor": "#000000"
       }
     }
   ],
