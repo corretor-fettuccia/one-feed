@@ -96,7 +96,7 @@
   "legendas": {
     "ativa": true,
     "estilo": "caixa",
-    "cor": "#FFD54A",
+    "cor": "#FFC400",
     "posicao": "embaixo",
     "palavras_por_vez": 3,
     "tamanho": 100,
