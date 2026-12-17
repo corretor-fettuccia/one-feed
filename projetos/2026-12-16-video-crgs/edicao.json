@@ -220,7 +220,7 @@
       "fundo": "contorno",
       "cor_fundo": "#000000",
       "entrada": "maquina",
-      "saida": "nenhuma",
+      "saida": "sumir",
       "continuo": "nenhum",
       "escala": 1,
       "rot": 0,
