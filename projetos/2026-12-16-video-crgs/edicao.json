@@ -44,6 +44,14 @@
             "opacidade": 1
           },
           {
+            "t": 0.35,
+            "zoom": 1.191,
+            "x": -0.181,
+            "y": 0.049,
+            "rot": 0,
+            "opacidade": 1
+          },
+          {
             "t": 0.4,
             "zoom": 1.191,
             "x": -0.181,
@@ -207,7 +215,7 @@
       "x": 0.5,
       "y": 0.4,
       "fonte": "manuscrita",
-      "tamanho": 80,
+      "tamanho": 98,
       "cor": "#FFFFFF",
       "fundo": "contorno",
       "cor_fundo": "#000000",
