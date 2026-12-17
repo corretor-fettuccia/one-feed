@@ -145,7 +145,7 @@
   },
   "estado": "agendado",
   "criado_em": "2026-12-16 13:52",
-  "atualizado_em": "2026-12-16 21:47",
+  "atualizado_em": "2026-12-16 21:48",
   "montagem_pedida_em": "2026-12-16T17:59:03.659Z",
   "renderizado_em": "2026-12-16 15:00",
   "duracao_final": 16.2,
@@ -207,7 +207,16 @@
       "entrada": "pop",
       "saida": "nenhuma",
       "continuo": "nenhum",
-      "chaves": [],
+      "chaves": [
+        {
+          "t": 0.2,
+          "x": 0.152,
+          "y": 0.856,
+          "escala": 0.396,
+          "rot": 0,
+          "opacidade": 1
+        }
+      ],
       "origem": {
         "giphy": "YsaWxFfTi4XXUTk4Ce",
         "pagina": "https://giphy.com/stickers/transparent-aspencca-YsaWxFfTi4XXUTk4Ce"
