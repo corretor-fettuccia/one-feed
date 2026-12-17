@@ -31,7 +31,7 @@
         "girar": 0,
         "rot": 0,
         "espelhar": false,
-        "brilho": -0.11,
+        "brilho": -0.29,
         "contraste": 1.07,
         "saturacao": 0,
         "chaves": [
@@ -129,7 +129,7 @@
   },
   "estado": "agendado",
   "criado_em": "2026-12-16 13:52",
-  "atualizado_em": "2026-12-16 21:21",
+  "atualizado_em": "2026-12-16 21:26",
   "montagem_pedida_em": "2026-12-16T17:59:03.659Z",
   "renderizado_em": "2026-12-16 15:00",
   "duracao_final": 16.2,
