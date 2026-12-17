@@ -15,7 +15,7 @@
       "velocidade": 1,
       "remover_silencios": false,
       "mascara": {
-        "forma": "texto",
+        "forma": "nenhuma",
         "x": 0.125,
         "y": 0.457,
         "w": 0.9,
@@ -23,7 +23,7 @@
         "raio": 40,
         "suave": 40,
         "inverter": false,
-        "texto": "caa"
+        "texto": "c"
       },
       "ajuste": {
         "modo": "preencher",
