@@ -21,7 +21,8 @@
         "w": 0.459,
         "h": 0.258,
         "raio": 40,
-        "suave": 6
+        "suave": 6,
+        "inverter": true
       },
       "ajuste": {
         "modo": "preencher",
