@@ -145,7 +145,7 @@
   },
   "estado": "agendado",
   "criado_em": "2026-12-16 13:52",
-  "atualizado_em": "2026-12-16 22:29",
+  "atualizado_em": "2026-12-16 22:31",
   "montagem_pedida_em": "2026-12-16T17:59:03.659Z",
   "renderizado_em": "2026-12-16 15:00",
   "duracao_final": 16.2,
@@ -198,6 +198,26 @@
       ],
       "entrada": "zoom",
       "continuo": "pulsar"
+    },
+    {
+      "id": "t84ad7",
+      "texto": "Seu texto aqui",
+      "inicio": 0,
+      "fim": 3,
+      "x": 0.5,
+      "y": 0.4,
+      "fonte": "negrito",
+      "tamanho": 80,
+      "cor": "#FFFFFF",
+      "fundo": "contorno",
+      "cor_fundo": "#000000",
+      "entrada": "aparecer",
+      "saida": "nenhuma",
+      "continuo": "nenhum",
+      "escala": 1,
+      "rot": 0,
+      "opacidade": 1,
+      "chaves": []
     }
   ],
   "adesivos": [
