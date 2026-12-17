@@ -215,6 +215,14 @@
           "escala": 0.396,
           "rot": 0,
           "opacidade": 1
+        },
+        {
+          "t": 2.74,
+          "x": 0.152,
+          "y": 0.856,
+          "escala": 0.396,
+          "rot": 0,
+          "opacidade": 1
         }
       ],
       "origem": {
