@@ -59,7 +59,7 @@
     "tamanho": 100,
     "correcoes": {},
     "animacao": {
-      "entrada": "nenhuma",
+      "entrada": "aparecer",
       "saida": "nenhuma",
       "destaque": "cor",
       "duracao": 0.25
@@ -110,5 +110,5 @@
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-17 10:09",
-  "atualizado_em": "2026-12-17 10:11"
+  "atualizado_em": "2026-12-17 10:13"
 }
