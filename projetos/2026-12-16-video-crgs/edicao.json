@@ -36,6 +36,14 @@
         "saturacao": 0,
         "chaves": [
           {
+            "t": 0,
+            "zoom": 1.191,
+            "x": -0.181,
+            "y": 0.056,
+            "rot": 0,
+            "opacidade": 1
+          },
+          {
             "t": 0.54,
             "zoom": 1.191,
             "x": -0.181,
@@ -129,7 +137,7 @@
   },
   "estado": "agendado",
   "criado_em": "2026-12-16 13:52",
-  "atualizado_em": "2026-12-16 21:26",
+  "atualizado_em": "2026-12-16 21:47",
   "montagem_pedida_em": "2026-12-16T17:59:03.659Z",
   "renderizado_em": "2026-12-16 15:00",
   "duracao_final": 16.2,
@@ -175,5 +183,27 @@
       ]
     }
   ],
-  "adesivos": []
+  "adesivos": [
+    {
+      "id": "gxasmv",
+      "arquivo": "gif-5mu3r.gif",
+      "nome": "GIF",
+      "inicio": 0,
+      "fim": 3,
+      "x": 0.5,
+      "y": 0.3,
+      "largura": 0.4,
+      "escala": 0.1,
+      "rot": 0,
+      "opacidade": 1,
+      "entrada": "pop",
+      "saida": "nenhuma",
+      "continuo": "nenhum",
+      "chaves": [],
+      "origem": {
+        "giphy": "YsaWxFfTi4XXUTk4Ce",
+        "pagina": "https://giphy.com/stickers/transparent-aspencca-YsaWxFfTi4XXUTk4Ce"
+      }
+    }
+  ]
 }
