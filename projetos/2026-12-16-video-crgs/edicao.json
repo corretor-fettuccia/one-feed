@@ -196,7 +196,8 @@
           "opacidade": 1
         }
       ],
-      "entrada": "zoom"
+      "entrada": "zoom",
+      "continuo": "pulsar"
     }
   ],
   "adesivos": [
