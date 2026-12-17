@@ -15,7 +15,7 @@
       "velocidade": 1,
       "remover_silencios": false,
       "mascara": {
-        "forma": "cartao",
+        "forma": "circulo",
         "x": 0.27049999999999996,
         "y": 0.194,
         "w": 0.459,
