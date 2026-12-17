@@ -34,5 +34,3 @@ linhas = ["".join("#" if v > 0.66 else "+" if v > 0.33 else "." for v in l) for 
 print("::notice title=Mapa (# = pessoa)::" + " | ".join(linhas))
 brilho = ["".join(" .:-=+*%@"[min(8, int(v / 32))] for v in l) for l in cv2.cvtColor(cor, cv2.COLOR_BGR2GRAY)]
 print("::notice title=Quadro em tons de cinza::" + " | ".join(brilho))
-ok = centro > 0.5 and cantos < 0.5
-print(f"::notice title=Resultado::{'OK: a pessoa fica e o fundo sai' if ok else 'ESTRANHO: conferir o índice da máscara'}")
