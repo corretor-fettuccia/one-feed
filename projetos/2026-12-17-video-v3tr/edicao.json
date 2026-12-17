@@ -57,7 +57,13 @@
     "posicao": "embaixo",
     "palavras_por_vez": 3,
     "tamanho": 100,
-    "correcoes": {}
+    "correcoes": {},
+    "animacao": {
+      "entrada": "nenhuma",
+      "saida": "nenhuma",
+      "destaque": "cor",
+      "duracao": 0.25
+    }
   },
   "capa": {
     "tempo": 5.4,
