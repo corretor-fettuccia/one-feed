@@ -1,0 +1,45 @@
+name: Testar recorte inteligente
+
+# Teste técnico: recorta a pessoa de um quadro de um vídeo enviado e mostra só números no resumo.
+on:
+  workflow_dispatch:
+    inputs:
+      arquivo:
+        description: "Caminho do vídeo no ramo envios (sem o .000)"
+        required: true
+  push:
+    branches: [main]
+    paths: [.github/workflows/testar-recorte.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ARQUIVO: ${{ inputs.arquivo || 'p/2026-12-16-video-8ydt/cf456q.mov' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: envios
+          path: envios
+          sparse-checkout: p
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q -r requirements-editor.txt
+          mkdir -p modelos
+          curl -fsSL --retry 3 -o modelos/selfie_segmenter.tflite \
+            https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite
+      - name: Testar
+        run: |
+          case "$ARQUIVO" in p/*) ;; *) echo "::error::caminho inválido"; exit 1;; esac
+          cat envios/"$ARQUIVO".[0-9][0-9][0-9] > /tmp/video
+          python scripts/testar_recorte.py /tmp/video
