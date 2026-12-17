@@ -81,7 +81,9 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .palco canvas { display: block; width: 100%; height: 100%; }
 .palco .aviso-palco { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; color: var(--apagado); }
 .legenda-previa { position: absolute; left: 8%; right: 8%; display: flex; justify-content: center; pointer-events: none; }
+.legenda-previa { transform-origin: 50% 50%; }
 .legenda-previa span.bloco { text-align: center; line-height: 1.18; padding: .12em .35em; border-radius: .25em; }
+.legenda-previa .pal { display: inline-block; transform-origin: 50% 70%; }
 .controles { position: absolute; left: 14px; right: 14px; bottom: 14px; display: flex; align-items: center; gap: 10px; }
 .tocar { width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); display: flex; align-items: center; justify-content: center; flex: none; }
 .barra { flex: 1; height: 6px; background: rgba(255,255,255,.3); border-radius: 3px; cursor: pointer; position: relative; }

@@ -1261,37 +1261,49 @@
       background: est.fundo || "transparent",
       textShadow: est.fundo ? "none" : [
         c ? `${c}px 0 0 #000, -${c}px 0 0 #000, 0 ${c}px 0 #000, 0 -${c}px 0 #000, ${c}px ${c}px 0 #000, -${c}px -${c}px 0 #000` : null,
-        est.sombra ? `0 ${est.sombra}px ${est.sombra * 2}px rgba(0,0,0,.8)` : null].filter(Boolean).join(", ") || "none",
+        est.sombra ? `0 ${est.sombra * (P.largura / P.W)}px ${est.sombra * 2 * (P.largura / P.W)}px rgba(0,0,0,.8)` : null].filter(Boolean).join(", ") || "none",
     });
     return est;
   }
 
+  /* Legenda da fala com destaque e animação; mesma conta de onefeed/camadas.py (Legenda). */
   function desenharLegenda() {
-    const L = S.ed.legendas;
-    const t = P.tempo;
-    let bloco = null, ativa = -1;
-    if (L.ativa) {
-      bloco = P.blocos.find((b) => t >= b.i && t < b.f) || null;
-      if (bloco) ativa = bloco.palavras.findIndex((w, n) => t >= (n === 0 ? bloco.i : w.i) && t < (bloco.palavras[n + 1] ? bloco.palavras[n + 1].i : bloco.f));
-    }
-    const chave = [S.versao, P.largura, bloco ? bloco.i : "-", ativa].join("|");
-    if (chave === P.chaveLegenda) return;
-    P.chaveLegenda = chave;
+    const L = S.ed.legendas, t = P.tempo, anim = L.animacao || {};
+    const bloco = L.ativa ? (P.blocos.find((b) => t >= b.i && t < b.f) || null) : null;
+    const e = bloco ? E.estadoLegenda(bloco, t, anim) : null;
     const el = P.legenda;
-    el.replaceChildren();
-    if (!bloco) return;
     const [alin, margem] = E.POSICOES[L.posicao] || E.POSICOES.embaixo;
-    el.style.top = el.style.bottom = el.style.transform = "";
-    if (alin === 2) el.style.bottom = (margem * P.altura) + "px";
-    else if (alin === 8) el.style.top = (margem * P.altura) + "px";
-    else { el.style.top = "50%"; el.style.transform = "translateY(-50%)"; }
-    const span = h("span", { class: "bloco" });
-    estiloDaLegenda(span);
-    bloco.palavras.forEach((w, n) => {
-      if (n) span.append(" ");
-      span.append(n === ativa ? h("span", { style: { color: L.cor } }, w.t) : w.t);
-    });
-    el.append(span);
+    const chave = [S.versao, P.largura, bloco ? bloco.i : "-", e ? e.ativa : -1, e ? e.visiveis : 0].join("|");
+    if (chave !== P.chaveLegenda) {
+      P.chaveLegenda = chave;
+      el.replaceChildren();
+      P.legAtiva = null;
+      if (!bloco) return;
+      el.style.top = el.style.bottom = "";
+      if (alin === 2) el.style.bottom = (margem * P.altura) + "px";
+      else if (alin === 8) el.style.top = (margem * P.altura) + "px";
+      else el.style.top = "50%";
+      const span = h("span", { class: "bloco" });
+      estiloDaLegenda(span);
+      const destaque = anim.destaque || "cor";
+      bloco.palavras.forEach((w, n) => {
+        if (n) span.append(" ");
+        const pal = h("span", { class: "pal" }, w.t);
+        if (n >= e.visiveis) pal.style.visibility = "hidden";
+        if (n === e.ativa && destaque !== "nenhum") {
+          if (destaque === "caixa") Object.assign(pal.style, { background: L.cor, color: "#14141B", textShadow: "none", padding: "0.08em 0.15em", margin: "0 -0.15em", borderRadius: "0.2em" });
+          else pal.style.color = L.cor;
+          P.legAtiva = pal;
+        }
+        span.append(pal);
+      });
+      el.append(span);
+    }
+    if (!e) return;
+    const ef = e.efeito;
+    el.style.opacity = String(ef.op);
+    el.style.transform = `${alin === 5 ? "translateY(-50%) " : ""}translate(${ef.dx * P.largura}px, ${ef.dy * P.altura}px) rotate(${ef.rot}deg) scale(${ef.esc})`;
+    if (P.legAtiva) P.legAtiva.style.transform = e.pulo !== 1 ? `scale(${e.pulo})` : "";
   }
 
   // arrastar e redimensionar a máscara na prévia
@@ -2742,7 +2754,8 @@
           h("label", { class: "campo" }, "Palavras por vez", h("select", { onchange: (ev) => { L.palavras_por_vez = parseInt(ev.target.value, 10); mudou(); desenharFrases(); } },
             ...[[3, "Até 3"], [1, "1 por vez"], [0, "Frase inteira"]].map(([v, n]) => h("option", { value: v, selected: L.palavras_por_vez === v }, n)))))),
       estilos, cores,
-      deslizante("Tamanho do texto", L.tamanho || 100, 60, 160, 5, (v) => { L.tamanho = v; S.versao++; }, "%"));
+      deslizante("Tamanho do texto", L.tamanho || 100, 60, 160, 5, (v) => { L.tamanho = v; S.versao++; }, "%"),
+      painelAnimacaoLegenda());
 
     // --- principal: transcrição
     const topo = h("div", { class: "coluna" });
@@ -2841,6 +2854,28 @@
     desenharTopo();
     desenharFrases();
     buscar(P.tempo);
+  }
+
+  function painelAnimacaoLegenda() {
+    const L = S.ed.legendas;
+    const A = L.animacao = Object.assign({ entrada: "nenhuma", saida: "nenhuma", destaque: "cor", duracao: 0.25 }, L.animacao || {});
+    const caixa = h("div", { class: "cartao coluna", style: { gap: "10px" } });
+    const testar = () => {
+      const b = P.blocos.find((x) => x.f > P.tempo + 0.05) || P.blocos[0];
+      if (b) { buscar(b.i); if (!P.tocando) alternarTocar(true); }
+    };
+    const grupo = (rotulo, lista, chave) => [h("span", { class: "campo" }, rotulo), h("div", { class: "linha" }, ...lista.map(([id, nome]) =>
+      h("button", { class: "pilula" + (A[chave] === id ? " ativa" : ""), "aria-pressed": String(A[chave] === id), onclick: () => { A[chave] = id; mudou(); desenhar(); testar(); } }, nome)))];
+    function desenhar() {
+      caixa.replaceChildren(
+        h("strong", {}, "Animação da legenda"),
+        ...grupo("Entrada de cada frase", [["nenhuma", "Nenhuma"], ["aparecer", "Aparecer"], ["pop", "Pop"], ["subir", "Subir"], ["zoom", "Zoom"], ["direita", "Deslizar"], ["palavra", "Palavra por palavra"]], "entrada"),
+        ...grupo("Saída", [["nenhuma", "Nenhuma"], ["sumir", "Sumir"], ["subir", "Subir"], ["descer", "Descer"], ["encolher", "Encolher"]], "saida"),
+        ...grupo("Destaque da palavra falada", [["cor", "Cor"], ["pulo", "Cor + pulinho"], ["caixa", "Caixa colorida"], ["nenhum", "Sem destaque"]], "destaque"),
+        deslizante("Duração da transição", Math.round(A.duracao * 100) / 100, 0.1, 0.6, 0.05, (v) => { A.duracao = v; S.versao++; }, " s"));
+    }
+    desenhar();
+    return caixa;
   }
 
   async function transcrever(deNovo) {

@@ -15,7 +15,6 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from . import animacao as an
 from . import camadas
 from . import edicao as ed
-from . import legendas
 
 FPS = 30
 VOZES = ("pt-BR-FranciscaNeural", "pt-BR-AntonioNeural", "pt-BR-ThalitaNeural")
@@ -466,13 +465,10 @@ def renderizar(edicao_dados, transcricao, arquivos, trilha, pasta, destino, capa
         palavras = ed.palavras_no_video(edicao_dados, transcricao) + [
             w for w in palavras_narr if w["i"] < duracao]
         palavras.sort(key=lambda w: w["i"])
-    if palavras:
-        arq_ass = pasta / "legendas.ass"
-        arq_ass.write_text(legendas.gerar_ass(edicao_dados, palavras), encoding="utf-8")
-    # textos e GIFs: vídeo transparente desenhado quadro a quadro
+    # textos, GIFs e a legenda: vídeo transparente desenhado quadro a quadro (com as animações)
     camada = None
-    if camadas.tem_camadas(edicao_dados):
-        camada = camadas.gerar(edicao_dados, adesivos or {}, pasta / "camadas.mov")
+    if palavras or camadas.tem_camadas(edicao_dados):
+        camada = camadas.gerar(edicao_dados, adesivos or {}, pasta / "camadas.mov", palavras=palavras)
 
     entradas, filtros = ["-i", emendado], []
     voz = "[0:a]"
@@ -538,7 +534,7 @@ def renderizar(edicao_dados, transcricao, arquivos, trilha, pasta, destino, capa
         t = min(max(0.0, float(capa_cfg.get("tempo") or 0.5)), max(0.0, duracao - 0.1))
         rodar(["ffmpeg", "-y", "-v", "error", "-ss", f"{t:.3f}", "-i", emendado, "-frames:v", "1", base])
     gerar_capa(base, capa_cfg.get("texto"), largura, altura, capa_destino)
-    return {"duracao": round(duracao, 2), "legendas": bool(arq_ass), "narracao": bool(arq_narr),
+    return {"duracao": round(duracao, 2), "legendas": bool(palavras), "narracao": bool(arq_narr),
             "trilha": bool(trilha), "trechos": len(segs)}
 
 

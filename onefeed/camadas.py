@@ -117,6 +117,133 @@ class Adesivo:
         return self.quadros[-1]
 
 
+class Legenda:
+    """Legenda da fala, com o estilo, o destaque da palavra falada e a animação escolhidos na tela Legendas.
+    Mesmo desenho da prévia (pagina/editor/app.js, desenharLegenda)."""
+
+    def __init__(self, edicao_dados, palavras, largura, altura):
+        cfg = edicao_dados.get("legendas") or {}
+        self.W, self.H = largura, altura
+        est = legendas.ESTILOS.get(cfg.get("estilo") or "destaque", legendas.ESTILOS["destaque"])
+        self.est = est
+        escala = max(0.6, min(1.6, float(cfg.get("tamanho") or 100) / 100))
+        self.px = min(largura, altura) * 0.085 * est["escala"] * escala
+        arq = legendas.PASTA_FONTES / legendas.ARQUIVOS.get(est["fonte"], "")
+        if not arq.exists():
+            reserva = sorted(legendas.PASTA_FONTES.glob("Poppins-*.ttf"))
+            arq = reserva[0] if reserva else None
+        self.fonte = ImageFont.truetype(str(arq), max(4, round(self.px))) if arq else ImageFont.load_default(round(self.px))
+        self.arq = arq
+        self.cor_d = cfg.get("cor") or "#FFD54A"
+        self.anim = cfg.get("animacao") or {}
+        self.alin, self.margem = legendas.POSICOES.get(cfg.get("posicao") or "embaixo", legendas.POSICOES["embaixo"])
+        self.blocos = ed.blocos_de_legenda(palavras, cfg.get("palavras_por_vez", 3))
+        self.cache = {}
+        self.fontes_pulo = {}
+
+    def intervalo(self):
+        if not self.blocos:
+            return None
+        return self.blocos[0]["i"], self.blocos[-1]["f"]
+
+    def _fonte(self, s):
+        if abs(s - 1) < 1e-3 or not self.arq:
+            return self.fonte
+        k = round(s, 2)
+        if k not in self.fontes_pulo:
+            self.fontes_pulo[k] = ImageFont.truetype(str(self.arq), max(4, round(self.px * k)))
+        return self.fontes_pulo[k]
+
+    def _render(self, ib, ativa, visiveis, pulo):
+        chave = (ib, ativa, visiveis, round(pulo, 2))
+        if chave in self.cache:
+            return self.cache[chave]
+        est, f, px = self.est, self.fonte, self.px
+        b = self.blocos[ib]
+        palavras = [w["t"].upper() if est["caixa_alta"] else w["t"] for w in b["palavras"]]
+        espaco = f.getlength(" ")
+        larg = [f.getlength(p) for p in palavras]
+        pad_x = 0.35 * px if est["fundo"] else 0
+        limite = self.W * 0.84 - 2 * pad_x
+        linhas, atual, w_atual = [], [], 0.0
+        for n, lw in enumerate(larg):
+            novo = lw if not atual else w_atual + espaco + lw
+            if atual and novo > limite:
+                linhas.append((atual, w_atual))
+                atual, w_atual = [n], lw
+            else:
+                atual, w_atual = atual + [n], novo
+        if atual:
+            linhas.append((atual, w_atual))
+        lh = 1.18 * px
+        asc, desc = f.getmetrics()
+        folga = round(px * 0.8)
+        largura_bloco = max(w for _, w in linhas) + 2 * pad_x
+        Wi, Hi = round(largura_bloco + 2 * folga), round(len(linhas) * lh + 2 * folga)
+        img = Image.new("RGBA", (Wi, Hi), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        contorno = max(0, round(est["contorno"] * 1.2)) if not est["fundo"] else 0
+        destaque = self.anim.get("destaque") or "cor"
+        cor_d = _cor(self.cor_d)
+        sombra_img = Image.new("RGBA", (Wi, Hi), (0, 0, 0, 0)) if est["sombra"] and not est["fundo"] else None
+        textos = []
+        for li, (idxs, lw) in enumerate(linhas):
+            topo = folga + li * lh + (lh - (asc + desc)) / 2
+            base = topo + asc
+            x = (Wi - lw) / 2
+            if est["fundo"]:
+                d.rounded_rectangle([x - pad_x, topo - 0.12 * px, x + lw + pad_x, topo + asc + desc + 0.12 * px],
+                                    radius=0.25 * px, fill=_cor(est["fundo"][:7], int(est["fundo"][7:9], 16) if len(est["fundo"]) > 7 else 255))
+            for n in idxs:
+                if n < visiveis:
+                    textos.append((n, x, base))
+                x += larg[n] + espaco
+        for n, x, base in textos:
+            eh = n == ativa and destaque != "nenhum"
+            if eh and destaque == "caixa":
+                d.rounded_rectangle([x - 0.15 * px, base - asc - 0.08 * px, x + larg[n] + 0.15 * px, base + desc + 0.08 * px],
+                                    radius=0.2 * px, fill=cor_d)
+        for n, x, base in textos:
+            eh = n == ativa and destaque != "nenhum"
+            cor = (20, 20, 27, 255) if eh and destaque == "caixa" else cor_d if eh else (255, 255, 255, 255)
+            s = pulo if eh and destaque == "pulo" else 1.0
+            fonte = self._fonte(s)
+            cx = x + larg[n] / 2
+            if sombra_img is not None:
+                ImageDraw.Draw(sombra_img).text((cx, base + est["sombra"]), palavras[n], font=fonte, anchor="ms", fill=(0, 0, 0, 204))
+            d.text((cx, base), palavras[n], font=fonte, anchor="ms", fill=cor,
+                   stroke_width=contorno, stroke_fill=(0, 0, 0, 255) if contorno else None)
+        if sombra_img is not None:
+            sombra_img = sombra_img.filter(ImageFilter.GaussianBlur(max(1, est["sombra"])))
+            img = Image.alpha_composite(sombra_img, img)
+        self.cache[chave] = img
+        return img
+
+    def desenhar(self, quadro, t):
+        for ib, b in enumerate(self.blocos):
+            if b["i"] <= t < b["f"]:
+                break
+        else:
+            return
+        e = an.estado_legenda(b, t, self.anim)
+        img = self._render(ib, e["ativa"], e["visiveis"], e["pulo"])
+        ef = e["efeito"]
+        if ef["op"] <= 0.003 or ef["esc"] <= 0.01:
+            return
+        folga = round(self.px * 0.8)
+        meio_h = img.height / 2
+        if self.alin == 2:      # embaixo: a borda de baixo do bloco fica na margem
+            cy = self.H - self.margem * self.H - (img.height - 2 * folga) / 2
+        elif self.alin == 8:    # em cima
+            cy = self.margem * self.H + (img.height - 2 * folga) / 2
+        else:
+            cy = self.H / 2
+        del meio_h
+        est = {"x": 0.5 + ef["dx"], "y": cy / self.H + ef["dy"], "escala": ef["esc"], "rot": ef["rot"],
+               "opacidade": ef["op"]}
+        _colocar(quadro, img, est, self.W, self.H)
+
+
 def _colocar(quadro, img, est, largura, altura):
     if img is None or est["opacidade"] <= 0.003 or est["escala"] <= 0.01:
         return
@@ -147,8 +274,9 @@ def tem_camadas(edicao_dados):
                 or edicao_dados.get("adesivos"))
 
 
-def gerar(edicao_dados, arquivos_adesivos, destino):
-    """Desenha as camadas e grava um vídeo transparente. Devolve (destino, início em segundos) ou None."""
+def gerar(edicao_dados, arquivos_adesivos, destino, palavras=None):
+    """Desenha as camadas (GIFs, textos e a legenda) e grava um vídeo transparente.
+    Devolve (destino, início em segundos) ou None."""
     largura, altura = ed.tamanho(edicao_dados)
     total = ed.duracao_total(edicao_dados)
     itens = []
@@ -159,10 +287,14 @@ def gerar(edicao_dados, arquivos_adesivos, destino):
     for t in edicao_dados.get("textos") or []:
         if str(t.get("texto") or "").strip() and float(t.get("fim", 0)) > float(t.get("inicio", 0)):
             itens.append((t, Texto(t, largura, altura)))
-    if not itens or total <= 0:
+    legenda = Legenda(edicao_dados, palavras, largura, altura) if palavras else None
+    faixa = legenda.intervalo() if legenda else None
+    if (not itens and not faixa) or total <= 0:
         return None
-    t0 = max(0.0, min(float(d["inicio"]) for d, _ in itens))
-    t1 = min(total, max(float(d["fim"]) for d, _ in itens))
+    inicios = [float(d["inicio"]) for d, _ in itens] + ([faixa[0]] if faixa else [])
+    fins = [float(d["fim"]) for d, _ in itens] + ([faixa[1]] if faixa else [])
+    t0 = max(0.0, min(inicios))
+    t1 = min(total, max(fins))
     if t1 <= t0:
         return None
     t0 = math.floor(t0 * FPS) / FPS
@@ -175,7 +307,8 @@ def gerar(edicao_dados, arquivos_adesivos, destino):
         for k in range(n):
             t = t0 + k / FPS
             visiveis = [(d, obj) for d, obj in itens if float(d["inicio"]) <= t < float(d["fim"])]
-            if not visiveis:
+            com_legenda = faixa and faixa[0] <= t < faixa[1]
+            if not visiveis and not com_legenda:
                 proc.stdin.write(vazio)
                 continue
             quadro = Image.new("RGBA", (largura, altura), (0, 0, 0, 0))
@@ -183,6 +316,8 @@ def gerar(edicao_dados, arquivos_adesivos, destino):
                 est = an.estado_camada(d, t)
                 img = obj.imagem(est["letras"]) if isinstance(obj, Texto) else obj.imagem(t - float(d["inicio"]))
                 _colocar(quadro, img, est, largura, altura)
+            if com_legenda:
+                legenda.desenhar(quadro, t)
             proc.stdin.write(quadro.tobytes())
     finally:
         proc.stdin.close()

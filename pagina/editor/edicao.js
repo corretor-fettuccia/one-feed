@@ -183,7 +183,8 @@
     const entrada = c.entrada || legado[c.animacao || ""] || "aparecer";
     const saida = c.saida || "nenhuma", continuo = c.continuo || "nenhum";
     let op = 1, dx = 0, dy = 0, esc = 1, rot = 0, letras = 1;
-    const p = lim(dt / DUR_ENTRADA), e = saiRapido(p);
+    const dEnt = Math.max(0.05, +c.dur_entrada || DUR_ENTRADA), dSai = Math.max(0.05, +c.dur_saida || DUR_SAIDA);
+    const p = lim(dt / dEnt), e = saiRapido(p);
     if (["aparecer", "subir", "descer", "esquerda", "direita", "zoom"].includes(entrada)) op *= p;
     if (entrada === "subir") dy += (1 - e) * 0.05;
     else if (entrada === "descer") dy -= (1 - e) * 0.05;
@@ -198,7 +199,7 @@
       const n = Math.max(1, String(c.texto || "").length);
       letras = lim(dt / Math.max(0.3, Math.min(dur * 0.6, 0.06 * n)));
     }
-    const q = lim(resto / DUR_SAIDA), s = saiRapido(q);
+    const q = lim(resto / dSai), s = saiRapido(q);
     if (["sumir", "subir", "descer", "encolher"].includes(saida)) op *= q;
     if (saida === "subir") dy -= (1 - s) * 0.05;
     else if (saida === "descer") dy += (1 - s) * 0.05;
@@ -229,6 +230,29 @@
     return a;
   }
 
+  // legendas animadas (mesma conta de onefeed/animacao.py, estado_legenda)
+  function estadoLegenda(bloco, t, anim) {
+    anim = anim || {};
+    const ws = bloco.palavras;
+    let ativa = -1;
+    for (let n = 0; n < ws.length; n++) {
+      const ini = n === 0 ? bloco.i : ws[n].i, fim = n + 1 < ws.length ? ws[n + 1].i : bloco.f;
+      if (ini <= t && t < fim) { ativa = n; break; }
+    }
+    const entrada = anim.entrada || "nenhuma";
+    let visiveis = ws.length;
+    if (entrada === "palavra") visiveis = ws.filter((w, n) => n === 0 || w.i <= t).length;
+    let pulo = 1;
+    if ((anim.destaque || "cor") === "pulo" && ativa >= 0) {
+      const inicio = ativa === 0 ? bloco.i : ws[ativa].i;
+      pulo = 1 + 0.15 * Math.max(0, 1 - (t - inicio) / 0.25);
+    }
+    const dur = +anim.duracao || 0.25;
+    const camada = { inicio: bloco.i, fim: bloco.f, entrada: entrada === "palavra" ? "nenhuma" : entrada,
+      saida: anim.saida || "nenhuma", dur_entrada: dur, dur_saida: dur };
+    return { ativa, visiveis, pulo: Math.round(pulo * 1000) / 1000, efeito: efeitos(camada, t) };
+  }
+
   /* Onde está o tempo t do vídeo final: qual pedaço e qual momento do arquivo de origem. */
   function ondeEsta(segs, t) {
     for (const s of segs) {
@@ -239,7 +263,7 @@
 
   const api = { FORMATOS, ESTILOS, POSICOES, FONTES_TEXTO, FOTO_PADRAO, tamanho, faixaDoClipe, trechosDeFala, segmentos,
     duracaoTotal, palavrasNoVideo, fontesDeAudio, blocosDeLegenda, ondeEsta,
-    PROPS_CAMADA, PROPS_CLIPE, valorChave, efeitos, estadoCamada, ajusteNoTempo };
+    PROPS_CAMADA, PROPS_CLIPE, valorChave, efeitos, estadoCamada, ajusteNoTempo, estadoLegenda };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Edicao = api;
 })(this);
