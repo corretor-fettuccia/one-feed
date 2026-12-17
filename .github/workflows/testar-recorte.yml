@@ -9,7 +9,7 @@ on:
         required: true
   push:
     branches: [main]
-    paths: [.github/workflows/testar-recorte.yml]
+    paths: [.github/workflows/testar-recorte.yml, scripts/testar_recorte.py, onefeed/mascaras.py]
 
 permissions:
   contents: read
