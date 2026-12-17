@@ -221,7 +221,7 @@
       "cor_fundo": "#000000",
       "entrada": "pop",
       "saida": "descer",
-      "continuo": "nenhum",
+      "continuo": "flutuar",
       "escala": 1,
       "rot": 0,
       "opacidade": 1,
