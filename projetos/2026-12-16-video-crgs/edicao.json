@@ -111,7 +111,7 @@
   },
   "estado": "agendado",
   "criado_em": "2026-12-16 13:52",
-  "atualizado_em": "2026-12-16 20:55",
+  "atualizado_em": "2026-12-16 21:11",
   "montagem_pedida_em": "2026-12-16T17:59:03.659Z",
   "renderizado_em": "2026-12-16 15:00",
   "duracao_final": 16.2,
@@ -128,7 +128,17 @@
       "cor": "#FFFFFF",
       "fundo": "contorno",
       "cor_fundo": "#000000",
-      "animacao": "aparecer"
+      "animacao": "aparecer",
+      "chaves": [
+        {
+          "t": 0.12,
+          "x": 0.521,
+          "y": 0.474,
+          "escala": 1,
+          "rot": 0,
+          "opacidade": 1
+        }
+      ]
     }
   ],
   "adesivos": []
