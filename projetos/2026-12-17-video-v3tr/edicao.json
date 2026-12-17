@@ -2,7 +2,7 @@
   "versao": 1,
   "id": "2026-12-17-video-v3tr",
   "titulo": "Novo vídeo",
-  "formato": "9:16",
+  "formato": "16:9",
   "clipes": [
     {
       "id": "cbfdyd",
@@ -110,5 +110,5 @@
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-17 10:09",
-  "atualizado_em": "2026-12-17 10:22"
+  "atualizado_em": "2026-12-17 10:23"
 }
