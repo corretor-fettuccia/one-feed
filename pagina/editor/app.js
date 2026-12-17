@@ -1077,7 +1077,7 @@
     P.rotuloTempo.textContent = fmtCurto(P.tempo) + " / " + fmtCurto(P.dur);
     desenharTextos();
     if (UI.cursor && UI.cursor.isConnected && P.ppsTimeline) {
-      UI.cursor.style.left = (ROTULO + P.tempo * P.ppsTimeline) + "px";
+      UI.cursor.style.left = (P.tempo * P.ppsTimeline) + "px";
       if (P.tocando) seguirCursor(false);
     }
     desenharLegenda();
@@ -2400,8 +2400,8 @@
     const caixa = UI.pistas;
     if (!caixa || !UI.cursor) return;
     const x = parseFloat(UI.cursor.style.left) || 0;
-    if (centralizar || x < caixa.scrollLeft + ROTULO || x > caixa.scrollLeft + caixa.clientWidth - 30) {
-      caixa.scrollLeft = Math.max(0, x - (centralizar ? caixa.clientWidth / 2 : ROTULO + 40));
+    if (centralizar || x < caixa.scrollLeft || x > caixa.scrollLeft + caixa.clientWidth - 30) {
+      caixa.scrollLeft = Math.max(0, x - (centralizar ? caixa.clientWidth / 2 : 40));
     }
   }
 
@@ -2550,13 +2550,15 @@
         buscar((ev.clientX - r.left) / pps);
       } }, ...blocos);
       faixa.addEventListener("dragover", (ev) => { if ([...ev.dataTransfer.types].includes("text/onefeed-clipe")) ev.preventDefault(); });
-      return h("div", { class: "pista" }, h("span", { class: "rotulo" }, rotulo), faixa);
+      rotulos.push([rotulo, classe]);
+      return faixa;
     };
+    const rotulos = [];
 
     // régua com marcas de tempo; arrastar nela move o cursor
     const passo = passoDaRegua(pps);
     const regua = h("div", { class: "regua", style: { width: largura + "px" } });
-    for (let t = 0; t <= dur + 0.001; t += passo) regua.append(h("span", { style: { left: px(t) } }, passo < 1 ? fmt(t) : fmtCurto(t)));
+    for (let t = 0; t <= dur + 0.001; t += passo) regua.append(h("span", { style: { left: px(t) } }, passo < 0.5 ? (Math.floor(t / 60) + ":" + (t % 60).toFixed(2).padStart(5, "0").replace(".", ",")) : passo < 1 ? fmt(t) : fmtCurto(t)));
     regua.addEventListener("pointerdown", (ev) => {
       const ir = (e2) => { const r = regua.getBoundingClientRect(); buscar(Math.max(0, (e2.clientX - r.left) / pps)); };
       ir(ev);
@@ -2570,7 +2572,7 @@
       ev.stopPropagation();
       const dentro = UI.cursor.parentElement;
       UI.cursor.setPointerCapture(ev.pointerId);
-      UI.cursor.onpointermove = (e2) => { const r = dentro.getBoundingClientRect(); buscar(Math.max(0, (e2.clientX - r.left - ROTULO) / pps)); };
+      UI.cursor.onpointermove = (e2) => { const r = dentro.getBoundingClientRect(); buscar(Math.max(0, (e2.clientX - r.left) / pps)); };
       UI.cursor.onpointerup = () => { UI.cursor.onpointermove = null; };
     });
 
@@ -2597,9 +2599,10 @@
       h("button", { class: "btn ferramenta", "aria-label": "Aumentar o zoom", title: "Aumentar o zoom (+)", onclick: () => mudarZoom(1.5) }, "+"),
       h("button", { class: "btn ferramenta", title: "Mostrar o vídeo inteiro", onclick: () => { S.zoomT = null; desenharLinhaTempo(); } }, "Ajustar"));
 
+    // nomes das pistas numa coluna fixa (como célula congelada); só as pistas rolam para os lados
     UI.pistas = h("div", { class: "pistas" });
-    const dentro = h("div", { class: "pistas-dentro", style: { width: (largura + ROTULO) + "px" } },
-      h("div", { class: "pista" }, h("span", { class: "rotulo" }), regua),
+    const dentro = h("div", { class: "pistas-dentro", style: { width: largura + "px" } },
+      regua,
       UI.cursor,
       pista("Vídeo", "alta", blocosClipes),
       pista("Camadas", "textos", blocosTexto.length ? blocosTexto : h("button", { class: "vazio-txt", onclick: (ev) => { ev.stopPropagation(); adicionarTexto(); } }, "+ clique para pôr um texto (ou use o botão GIF)")),
@@ -2609,15 +2612,19 @@
     UI.pistas.append(dentro);
     const faixaTextos = dentro.querySelector(".faixa.textos");
     if (faixaTextos) faixaTextos.style.height = alturaTextos + "px";
+    const altura = (classe) => (classe === "alta" ? 52 : classe === "textos" ? alturaTextos : 30);
+    const colunaRotulos = h("div", { class: "coluna-rotulos", "aria-hidden": "true" },
+      h("span", { class: "rotulo regua-rotulo" }),
+      ...rotulos.map(([nome, classe]) => h("span", { class: "rotulo", style: { height: altura(classe) + "px" } }, nome)));
     UI.pistas.addEventListener("wheel", (ev) => {
       if (!(ev.ctrlKey || ev.metaKey)) return;
       ev.preventDefault();
       mudarZoom(ev.deltaY < 0 ? 1.2 : 1 / 1.2);
     }, { passive: false });
-    el.replaceChildren(ferramentas, UI.pistas);
+    el.replaceChildren(ferramentas, h("div", { class: "area-tempo" }, colunaRotulos, UI.pistas));
     UI.pistas.scrollLeft = rolagem;
     atualizarBotoesHistorico();
-    if (P.dur) UI.cursor.style.left = (ROTULO + P.tempo * pps) + "px";
+    if (P.dur) UI.cursor.style.left = (P.tempo * pps) + "px";
   }
 
   function alcaDeTexto(x, lado, bloco) {
