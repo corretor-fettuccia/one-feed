@@ -238,3 +238,12 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
   .tela-dupla > aside, .publicar .resumo-post { max-width: none; }
   .rede .extra { padding-left: 0; }
 }
+
+/* GIPHY */
+.grade-giphy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.item-giphy { padding: 0; border: 1px solid var(--linha); border-radius: 8px; background: #1C1C26; aspect-ratio: 1; overflow: hidden; cursor: pointer; }
+.item-giphy.figurinha { background: repeating-conic-gradient(#2A2A36 0 25%, #1C1C26 0 50%) 50% / 16px 16px; }
+.item-giphy img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.item-giphy.figurinha img { object-fit: contain; }
+.item-giphy:hover, .item-giphy:focus-visible { border-color: var(--roxo-forte); }
+.item-giphy:disabled { opacity: .5; }

@@ -26,6 +26,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Montar o site
+        env:
+          GIPHY_KEY: ${{ secrets.GIPHY_KEY }}
         run: scripts/montar_site.sh
       - uses: actions/upload-pages-artifact@v3
         with:

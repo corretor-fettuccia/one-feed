@@ -1974,21 +1974,103 @@
   }
 
   // ---------- GIFs e adesivos ----------
-  function enviarGif(arquivo) {
+  // ---------- busca no GIPHY ----------
+  const CHAVE_GIPHY = ((window.ONEFEED_CONFIG || {}).giphy || "").trim();
+
+  function painelGiphy() {
+    const G = S.giphy = S.giphy || { tipo: "gifs", q: "", itens: [], offset: 0, fim: false };
+    const caixa = h("div", { class: "coluna", style: { gap: "10px" } });
+    if (!CHAVE_GIPHY) {
+      caixa.append(h("div", { class: "alerta info pequeno" }, "A busca do GIPHY ainda não está ligada: falta a chave do GIPHY no projeto. Enquanto isso, dá para enviar GIFs do computador."));
+      return caixa;
+    }
+    const grade = h("div", { class: "grade-giphy" });
+    const estado = h("span", { class: "apagado pequeno" });
+    const mais = h("button", { class: "btn oculto", onclick: () => buscar(false) }, "Mostrar mais");
+    const busca = h("input", { class: "caixa", type: "search", placeholder: "Buscar GIFs (ex.: parabéns, casa, festa)", value: G.q, "aria-label": "Buscar no GIPHY" });
+    let pedido = 0;
+
+    async function buscar(novo) {
+      if (novo) { G.itens = []; G.offset = 0; G.fim = false; }
+      const meu = ++pedido;
+      estado.textContent = "Procurando…";
+      try {
+        const rota = `${G.tipo === "figurinhas" ? "stickers" : "gifs"}/${G.q ? "search" : "trending"}`;
+        const u = new URL("https://api.giphy.com/v1/" + rota);
+        u.search = new URLSearchParams(Object.assign({ api_key: CHAVE_GIPHY, limit: "24", offset: String(G.offset), rating: "pg", bundle: "messaging_non_clips" },
+          G.q ? { q: G.q, lang: "pt" } : {})).toString();
+        const r = await fetch(u);
+        if (r.status === 429) throw new Error("o GIPHY pediu uma pausa (limite de buscas por hora). Tente daqui a pouco.");
+        if (!r.ok) throw new Error("o GIPHY respondeu com erro " + r.status);
+        const d = await r.json();
+        if (meu !== pedido) return;
+        G.itens.push(...(d.data || []));
+        G.offset += (d.data || []).length;
+        G.fim = !d.pagination || G.offset >= d.pagination.total_count || !(d.data || []).length;
+        desenhar();
+      } catch (e) {
+        if (meu === pedido) estado.textContent = "Não deu para buscar: " + mensagemErro(e);
+      }
+    }
+
+    async function usar(item, botao) {
+      const img = item.images || {};
+      const fonte = img.downsized_medium || img.downsized || img.original || img.fixed_width;
+      if (!fonte || !fonte.url) return avisar("Esse GIF não tem um arquivo para baixar.");
+      botao.disabled = true;
+      avisar("Baixando o GIF…");
+      try {
+        const r = await fetch(fonte.url);
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const blob = await r.blob();
+        const arquivo = new File([blob], `giphy-${item.id}.gif`, { type: "image/gif" });
+        enviarGif(arquivo, (item.title || "GIF").replace(/\s+GIF$/i, "").slice(0, 30) || "GIF", { giphy: item.id, pagina: item.url || "" });
+      } catch (e) {
+        avisar("Não consegui baixar esse GIF: " + mensagemErro(e));
+      } finally { botao.disabled = false; }
+    }
+
+    function desenhar() {
+      grade.replaceChildren(...G.itens.map((item) => {
+        const prev = (item.images || {}).fixed_width_small || (item.images || {}).fixed_width || {};
+        const b = h("button", { class: "item-giphy" + (G.tipo === "figurinhas" ? " figurinha" : ""), title: item.title || "GIF", "aria-label": "Usar " + (item.title || "GIF") },
+          h("img", { src: prev.webp || prev.url, alt: "", loading: "lazy" }));
+        b.onclick = () => usar(item, b);
+        return b;
+      }));
+      estado.textContent = G.itens.length ? "" : (G.q ? "Nada encontrado. Tente outra palavra." : "");
+      mais.classList.toggle("oculto", G.fim || !G.itens.length);
+    }
+
+    busca.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { G.q = busca.value.trim(); buscar(true); } });
+    const abas = h("div", { class: "linha" }, ...[["gifs", "GIFs"], ["figurinhas", "Figurinhas (fundo transparente)"]].map(([id, nome]) =>
+      h("button", { class: "pilula" + (G.tipo === id ? " ativa" : ""), "aria-pressed": String(G.tipo === id), onclick: () => { G.tipo = id; desenharDireita(); } }, nome)));
+    caixa.append(
+      h("h2", {}, "Buscar no GIPHY"), abas, busca,
+      h("div", { class: "linha" }, ...["parabéns", "casa nova", "festa", "obrigado", "uau", "chave"].map((q) =>
+        h("button", { class: "pilula", onclick: () => { busca.value = q; G.q = q; buscar(true); } }, q))),
+      estado, grade, mais,
+      h("a", { href: "https://giphy.com", target: "_blank", rel: "noopener", class: "pequeno apagado", style: { textDecoration: "none" } }, "Powered by GIPHY"));
+    if (G.itens.length) desenhar(); else buscar(true);
+    return caixa;
+  }
+
+  function enviarGif(arquivo, nomeDado, origem) {
     const ext = extensao(arquivo.name) || "gif";
     if (!["gif", "png", "webp", "apng"].includes(ext)) return avisar("Envie um GIF, PNG ou WebP.");
     if (arquivo.size > 25 * 1024 * 1024) return avisar("Esse arquivo passa de 25 MB. Use um GIF menor.");
     const nome = `gif-${aleatorio(5)}.${ext}`;
     S.locais["gif:" + nome] = { url: URL.createObjectURL(arquivo) };
     enviar(`p/${S.ed.id}/${nome}`, arquivo, "gif:" + nome);
-    adicionarAdesivo(nome, arquivo.name.replace(/\.[^.]+$/, "").slice(0, 30));
+    adicionarAdesivo(nome, nomeDado || arquivo.name.replace(/\.[^.]+$/, "").slice(0, 30), origem);
   }
 
-  function adicionarAdesivo(arquivo, nome) {
+  function adicionarAdesivo(arquivo, nome, origem) {
     const dur = E.duracaoTotal(S.ed, S.tr);
     const inicio = Math.round(Math.min(P.tempo, Math.max(0, dur - 0.5)) * 10) / 10;
     const x = { id: "g" + aleatorio(5), arquivo, nome: nome || "GIF", inicio, fim: Math.round(Math.min(dur || inicio + 3, inicio + 3) * 10) / 10,
       x: 0.5, y: 0.3, largura: 0.4, escala: 1, rot: 0, opacidade: 1, entrada: "pop", saida: "nenhuma", continuo: "nenhum", chaves: [] };
+    if (origem) x.origem = origem;
     if (x.fim - x.inicio < 0.5) x.fim = x.inicio + 3;
     S.ed.adesivos.push(x);
     S.selAdesivo = x.id; S.selTexto = null; S.abaDir = "gif"; S.ultimo = "gif";
@@ -2025,7 +2107,8 @@
       return h("div", { class: "coluna" },
         h("h2", {}, "GIFs e adesivos"),
         h("span", { class: "apagado pequeno" }, "Ponha GIFs animados, figurinhas ou logos (PNG com fundo transparente) por cima do vídeo. Eles entram no ponto do cursor."),
-        h("button", { class: "btn principal", onclick: () => entrada.click() }, icone("mais", 16, "#fff"), "Enviar GIF ou imagem"),
+        painelGiphy(),
+        h("button", { class: "btn", onclick: () => entrada.click() }, icone("mais", 16), "Enviar GIF ou imagem do computador"),
         usados.length ? h("span", { class: "apagado pequeno" }, "Já usados neste vídeo (clique para pôr de novo):") : null,
         usados.length ? h("div", { class: "midias" }, ...usados.map((a) => {
           const local = S.locais["gif:" + a.arquivo] || {};

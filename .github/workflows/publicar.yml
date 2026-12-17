@@ -54,6 +54,8 @@ jobs:
 
       # Facebook e Instagram baixam o vídeo de um link público: ele vai para o GitHub Pages.
       - name: Montar o site (vídeos da rodada, editor e página de conexão)
+        env:
+          GIPHY_KEY: ${{ secrets.GIPHY_KEY }}
         if: steps.agenda.outputs.link == 'sim'
         run: |
           scripts/montar_site.sh
