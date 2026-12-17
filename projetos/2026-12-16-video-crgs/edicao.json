@@ -215,7 +215,7 @@
       "opacidade": 1,
       "entrada": "pop",
       "saida": "nenhuma",
-      "continuo": "nenhum",
+      "continuo": "pulsar",
       "chaves": [
         {
           "t": 0.2,
