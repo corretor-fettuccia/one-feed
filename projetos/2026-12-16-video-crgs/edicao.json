@@ -111,7 +111,7 @@
   },
   "estado": "agendado",
   "criado_em": "2026-12-16 13:52",
-  "atualizado_em": "2026-12-16 21:11",
+  "atualizado_em": "2026-12-16 21:17",
   "montagem_pedida_em": "2026-12-16T17:59:03.659Z",
   "renderizado_em": "2026-12-16 15:00",
   "duracao_final": 16.2,
@@ -140,9 +140,9 @@
         },
         {
           "t": 2.53,
-          "x": 0.545,
-          "y": 0.652,
-          "escala": 1,
+          "x": 0.506,
+          "y": 0.398,
+          "escala": 1.497,
           "rot": 0,
           "opacidade": 1
         },
