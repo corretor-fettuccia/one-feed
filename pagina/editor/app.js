@@ -1978,7 +1978,7 @@
   const CHAVE_GIPHY = ((window.ONEFEED_CONFIG || {}).giphy || "").trim();
 
   function painelGiphy() {
-    const G = S.giphy = S.giphy || { tipo: "gifs", q: "", itens: [], offset: 0, fim: false };
+    const G = S.giphy = S.giphy || { tipo: "figurinhas", q: "", itens: [], offset: 0, fim: false };
     const caixa = h("div", { class: "coluna", style: { gap: "10px" } });
     if (!CHAVE_GIPHY) {
       caixa.append(h("div", { class: "alerta info pequeno" }, "A busca do GIPHY ainda não está ligada: falta a chave do GIPHY no projeto. Enquanto isso, dá para enviar GIFs do computador."));
@@ -1987,7 +1987,7 @@
     const grade = h("div", { class: "grade-giphy" });
     const estado = h("span", { class: "apagado pequeno" });
     const mais = h("button", { class: "btn oculto", onclick: () => buscar(false) }, "Mostrar mais");
-    const busca = h("input", { class: "caixa", type: "search", placeholder: "Buscar GIFs (ex.: parabéns, casa, festa)", value: G.q, "aria-label": "Buscar no GIPHY" });
+    const busca = h("input", { class: "caixa", type: "search", placeholder: "Buscar (ex.: parabéns, casa) ou colar link do GIPHY", value: G.q, "aria-label": "Buscar no GIPHY" });
     let pedido = 0;
 
     async function buscar(novo) {
@@ -2042,11 +2042,42 @@
       mais.classList.toggle("oculto", G.fim || !G.itens.length);
     }
 
-    busca.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { G.q = busca.value.trim(); buscar(true); } });
-    const abas = h("div", { class: "linha" }, ...[["gifs", "GIFs"], ["figurinhas", "Figurinhas (fundo transparente)"]].map(([id, nome]) =>
+    // link do GIPHY colado (giphy.com/gifs/nome-ID, giphy.com/stickers/nome-ID, media.giphy.com/media/ID/...)
+    function idDoLink(texto) {
+      const t = texto.trim();
+      if (!/giphy\.com|gph\.is/i.test(t)) return null;
+      let m = /giphy\.com\/media\/(?:v1\.[^/]+\/)?([A-Za-z0-9]+)/i.exec(t) || /i\.giphy\.com\/([A-Za-z0-9]+)\./i.exec(t);
+      if (m) return m[1];
+      m = /giphy\.com\/(?:gifs|stickers|embed|clips)\/(?:[^/?#]*-)?([A-Za-z0-9]+)(?:[/?#]|$)/i.exec(t);
+      return m ? m[1] : null;
+    }
+    async function usarLink(texto) {
+      const id = idDoLink(texto);
+      if (!id) return false;
+      estado.textContent = "Buscando o GIF do link…";
+      try {
+        const r = await fetch(`https://api.giphy.com/v1/gifs/${encodeURIComponent(id)}?api_key=${encodeURIComponent(CHAVE_GIPHY)}`);
+        if (!r.ok) throw new Error(r.status === 404 ? "esse GIF não foi encontrado" : "erro " + r.status);
+        const d = await r.json();
+        estado.textContent = "";
+        await usar(d.data, busca);
+      } catch (e) { estado.textContent = "Não deu para usar o link: " + mensagemErro(e); }
+      return true;
+    }
+    busca.addEventListener("keydown", async (ev) => {
+      if (ev.key !== "Enter") return;
+      if (await usarLink(busca.value)) return;
+      G.q = busca.value.trim(); buscar(true);
+    });
+    busca.addEventListener("paste", (ev) => {
+      const texto = (ev.clipboardData && ev.clipboardData.getData("text")) || "";
+      if (idDoLink(texto)) { ev.preventDefault(); busca.value = ""; usarLink(texto); }
+    });
+    const abas = h("div", { class: "linha" }, ...[["figurinhas", "Figurinhas (as do Instagram)"], ["gifs", "GIFs"]].map(([id, nome]) =>
       h("button", { class: "pilula" + (G.tipo === id ? " ativa" : ""), "aria-pressed": String(G.tipo === id), onclick: () => { G.tipo = id; desenharDireita(); } }, nome)));
     caixa.append(
       h("h2", {}, "Buscar no GIPHY"), abas, busca,
+      h("span", { class: "apagado pequeno" }, "As figurinhas são as mesmas dos GIFs do Instagram. Achou uma no giphy.com? Copie o link e cole aqui."),
       h("div", { class: "linha" }, ...["parabéns", "casa nova", "festa", "obrigado", "uau", "chave"].map((q) =>
         h("button", { class: "pilula", onclick: () => { busca.value = q; G.q = q; buscar(true); } }, q))),
       estado, grade, mais,
