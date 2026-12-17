@@ -22,7 +22,7 @@
         "h": 0.258,
         "raio": 40,
         "suave": 6,
-        "inverter": true
+        "inverter": false
       },
       "ajuste": {
         "modo": "preencher",
