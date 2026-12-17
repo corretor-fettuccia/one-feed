@@ -15,14 +15,15 @@
       "velocidade": 1,
       "remover_silencios": false,
       "mascara": {
-        "forma": "circulo",
-        "x": 0.27049999999999996,
+        "forma": "texto",
+        "x": 0.05,
         "y": 0.194,
-        "w": 0.459,
+        "w": 0.9,
         "h": 0.258,
         "raio": 40,
         "suave": 40,
-        "inverter": false
+        "inverter": false,
+        "texto": "CASA"
       },
       "ajuste": {
         "modo": "preencher",
