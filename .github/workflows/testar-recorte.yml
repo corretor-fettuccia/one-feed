@@ -41,5 +41,6 @@ jobs:
       - name: Testar
         run: |
           case "$ARQUIVO" in p/*) ;; *) echo "::error::caminho inválido"; exit 1;; esac
-          cat envios/"$ARQUIVO".[0-9][0-9][0-9] > /tmp/video
-          python scripts/testar_recorte.py /tmp/video
+          ls envios/p | head; ls envios/"$(dirname "$ARQUIVO")" | head
+          cat envios/"$ARQUIVO".[0-9][0-9][0-9] > /tmp/video || { echo "::error::não achei o vídeo"; exit 1; }
+          python scripts/testar_recorte.py /tmp/video 2> /tmp/erro.txt || { echo "::error::$(tail -c 1500 /tmp/erro.txt | tr '\n' ' ')"; exit 1; }
