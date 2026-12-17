@@ -219,7 +219,7 @@
       "cor": "#5FD3A0",
       "fundo": "contorno",
       "cor_fundo": "#000000",
-      "entrada": "aparecer",
+      "entrada": "pop",
       "saida": "nenhuma",
       "continuo": "nenhum",
       "escala": 1,
