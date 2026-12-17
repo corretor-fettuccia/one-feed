@@ -60,7 +60,7 @@
     "correcoes": {},
     "animacao": {
       "entrada": "nenhuma",
-      "saida": "encolher",
+      "saida": "nenhuma",
       "destaque": "cor",
       "duracao": 0.25
     }
