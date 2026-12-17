@@ -16,7 +16,8 @@
   ];
   const VOZES = [["pt-BR-FranciscaNeural", "Francisca (feminina)"], ["pt-BR-ThalitaNeural", "Thalita (feminina)"], ["pt-BR-AntonioNeural", "Antônio (masculina)"]];
   const CORES = [["#FFD54A", "Amarelo"], ["#5FD3A0", "Verde"], ["#FF7AB6", "Rosa"], ["#C9A8E8", "Lilás"], ["#FFFFFF", "Branco"]];
-  const FORMAS = [["cartao", "Cartão"], ["circulo", "Círculo"], ["faixa", "Faixa"], ["moldura", "Moldura"], ["pessoa", "Recorte da pessoa"], ["nenhuma", "Sem máscara"]];
+  const FORMAS = [["nenhuma", "Sem forma"], ["cartao", "Cartão"], ["circulo", "Círculo"], ["faixa", "Faixa"], ["moldura", "Moldura"],
+    ["estrela", "Estrela"], ["coracao", "Coração"], ["losango", "Losango"], ["texto", "Texto"]];
   const BUSCAS_MUSICA = [["Leve", "chill"], ["Animada", "upbeat"], ["Piano", "piano"], ["Corporativa", "corporate"], ["Lo-fi", "lofi"], ["Violão", "acoustic guitar"]];
   const ID_VALIDO = /^[a-z0-9][a-z0-9-]{0,99}$/;
   // Mesmos valores de onefeed/render.py (AJUSTE_PADRAO)
@@ -940,7 +941,7 @@
 
   /* Encaixa a imagem na área (x, y, w, h) com o zoom, a posição, o giro, o espelho e a cor do clipe.
      Mesma conta de onefeed/render.py (_enquadrar e _orientar). */
-  function desenharConteudo(ctx, el, sw, sh, a, x, y, w, hh, local) {
+  function desenharConteudo(ctx, el, sw, sh, a, x, y, w, hh, local, semFundo) {
     a = Object.assign({}, AJUSTE_PADRAO, a || {});
     if (a.chaves && a.chaves.length) a = E.ajusteNoTempo(a, local || 0);
     const cor = (a.brilho || a.contraste !== 1 || a.saturacao !== 1)
@@ -949,7 +950,7 @@
     ctx.beginPath(); ctx.rect(x, y, w, hh); ctx.clip();
     const girado = a.girar === 90 || a.girar === 270;
     const rw = girado ? sh : sw, rh = girado ? sw : sh;
-    if (!ajustePadrao(a) || girado || a.rot) {
+    if (!semFundo && (!ajustePadrao(a) || girado || a.rot)) {
       // fundo desfocado onde a imagem não cobre
       ctx.save();
       ctx.filter = `blur(${Math.max(4, Math.round(w / 30))}px) brightness(0.85)`;
@@ -975,8 +976,7 @@
   function desenharAlcasClipe(ctx, seg, el, sw, sh, cw, ch, local) {
     P.alcasClipe = null;
     if (S.tela !== "editar" || S.abaDir === "mascara" || S.ultimo !== "clipe" || seg.clipe.id !== S.sel || P.tocando) return;
-    const m = seg.clipe.mascara || {};
-    const [bx, by, bw, bh] = (m.forma && m.forma !== "nenhuma" && m.forma !== "pessoa") ? caixaDaMascara(m, cw, ch) : [0, 0, cw, ch];
+    const [bx, by, bw, bh] = caixaDoConteudo(seg.clipe, cw, ch, local);
     const a = E.ajusteNoTempo(Object.assign({}, AJUSTE_PADRAO, seg.clipe.ajuste || {}), local);
     const girado = a.girar === 90 || a.girar === 270;
     const rw = girado ? sh : sw, rh = girado ? sw : sh;
@@ -1003,9 +1003,203 @@
     P.alcasClipe = { alcas, centro: [cx, cy] };
   }
 
-  function caixaDaMascara(m, cw, ch) {
-    if (m.forma === "faixa") { const hh = m.h ?? 0.4; return [0, (m.y ?? (1 - hh) / 2) * ch, cw, hh * ch]; }
-    return [(m.x ?? 0.08) * cw, (m.y ?? 0.3) * ch, (m.w ?? 0.84) * cw, (m.h ?? 0.4) * ch];
+  /* Caixa da máscara (com os pontos de animação) no tempo local do clipe. */
+  function caixaDaMascara(m, cw, ch, local) {
+    const v = E.caixaNoTempo(m, local || 0);
+    return [v.x * cw, v.y * ch, v.w * cw, v.h * ch];
+  }
+  const temForma = (m) => !!(m && m.forma && m.forma !== "nenhuma" && m.forma !== "pessoa");
+  /* Área onde a imagem do clipe é encaixada: a caixa da máscara, ou a tela toda (sem máscara ou invertida). */
+  function caixaDoConteudo(c, cw, ch, local) {
+    const m = c.mascara || {};
+    return temForma(m) && !m.inverter ? caixaDaMascara(m, cw, ch, local) : [0, 0, cw, ch];
+  }
+  function alvoDaMascara(c) {
+    const ini = inicioDoClipe(c);
+    return { obj: c.mascara, props: { x: 0.08, y: 0.3, w: 0.84, h: 0.4 }, local: P.tempo - ini, dentro: P.tempo >= ini - 0.001 && P.tempo <= fimDoClipe(c) + 0.001 };
+  }
+
+  // ---------- máscara, recorte do fundo e fundo (mesma conta de onefeed/render.py, renderizar_trecho_quadros) ----------
+  const MP_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+  const MP_MODELO = "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite";
+  const REC = { telas: {}, imagens: {}, seg: null, estado: "", ts: 0, ultimo: null };
+
+  function telaAux(nome, w, hh) {
+    let t = REC.telas[nome];
+    if (!t) t = REC.telas[nome] = document.createElement("canvas");
+    w = Math.max(1, Math.round(w)); hh = Math.max(1, Math.round(hh));
+    if (t.width !== w || t.height !== hh) { t.width = w; t.height = hh; }
+    return t;
+  }
+
+  function imagemDeFundo(arquivo) {
+    if (!arquivo) return null;
+    const local = S.locais["fundo:" + arquivo] || S.locais[arquivo];
+    if (!local || !local.url) return null;
+    let img = REC.imagens[local.url];
+    if (!img) { img = REC.imagens[local.url] = new Image(); img.onload = () => desenharQuadro(); img.src = local.url; }
+    return img.complete && img.naturalWidth ? img : null;
+  }
+
+  function carregarFundoEnviado(arquivo) {
+    const k = "fundo:" + arquivo;
+    if (!arquivo || S.locais[k] || S.locais[arquivo]) return;
+    S.locais[k] = { carregando: true };
+    GH.baixarEnviado(`p/${S.ed.id}`, arquivo, MIME[extensao(arquivo)] || "image/jpeg").then((blob) => {
+      S.locais[k] = blob ? { url: URL.createObjectURL(blob) } : { faltando: true };
+      desenharQuadro();
+    }).catch(() => { S.locais[k] = { faltando: true }; });
+  }
+
+  /* Desenha a forma (preenchida) da máscara na caixa (x, y, w, hh). */
+  function preencherForma(ctx, m, x, y, w, hh, cw) {
+    const k = cw / P.W;
+    const suave = Math.max(0, m.suave || 0) * k;
+    const mg = m.forma === "texto" ? 0 : suave;
+    ctx.save();
+    if (suave) ctx.filter = `blur(${(suave / 2).toFixed(2)}px)`;
+    ctx.fillStyle = "#fff";
+    const poligono = (pts) => { ctx.beginPath(); pts.forEach(([px, py], i) => (i ? ctx.lineTo(x + px, y + py) : ctx.moveTo(x + px, y + py))); ctx.closePath(); ctx.fill(); };
+    if (m.forma === "circulo") { ctx.beginPath(); ctx.ellipse(x + w / 2, y + hh / 2, Math.max(1, w / 2 - mg), Math.max(1, hh / 2 - mg), 0, 0, Math.PI * 2); ctx.fill(); }
+    else if (m.forma === "estrela") poligono(E.pontosEstrela(w, hh));
+    else if (m.forma === "coracao") poligono(E.pontosCoracao(w, hh));
+    else if (m.forma === "losango") poligono(E.pontosLosango(w, hh));
+    else if (m.forma === "texto") {
+      const f = E.FONTES_TEXTO[m.fonte || "impacto"] || E.FONTES_TEXTO.impacto;
+      const linhas = (m.texto || "TEXTO").toUpperCase().split("\n");
+      ctx.font = `${f.peso} 100px "${f.css}", sans-serif`;
+      const larg = Math.max(1, ...linhas.map((l) => ctx.measureText(l).width));
+      const med = ctx.measureText("Hg");
+      const alt1 = (med.fontBoundingBoxAscent || 80) + (med.fontBoundingBoxDescent || 20);
+      const tam = Math.max(4, Math.floor(100 * Math.min(w * 0.9 / larg, hh * 0.9 / (alt1 * linhas.length))));
+      ctx.font = `${f.peso} ${tam}px "${f.css}", sans-serif`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      const passo = alt1 * tam / 100;
+      linhas.forEach((l, i) => ctx.fillText(l, x + w / 2, y + hh / 2 + (i - (linhas.length - 1) / 2) * passo));
+    } else {
+      ctx.beginPath();
+      ctx.roundRect(x + mg, y + mg, Math.max(1, w - 2 * mg), Math.max(1, hh - 2 * mg), Math.min((m.raio || 0) * k, w / 2, hh / 2));
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function desenharFundoDoClipe(ctx, c, el, sw, sh, cw, ch) {
+    const f = c.fundo || {};
+    if (f.tipo === "cor") { ctx.fillStyle = f.cor || "#000000"; ctx.fillRect(0, 0, cw, ch); return; }
+    if (f.tipo === "transparente") { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, cw, ch); return; }
+    if (f.tipo === "imagem") {
+      const img = imagemDeFundo(f.arquivo);
+      if (img) { cobrir(ctx, img, img.naturalWidth, img.naturalHeight, 0, 0, cw, ch); return; }
+      if (f.arquivo) carregarFundoEnviado(f.arquivo);
+    }
+    ctx.save();
+    ctx.filter = `blur(${Math.round(cw / 40)}px) brightness(0.85)`;
+    cobrir(ctx, el, sw, sh, -cw * 0.05, -ch * 0.05, cw * 1.1, ch * 1.1);
+    ctx.restore();
+  }
+
+  function tiraVerde(lx, x, y, w, hh, recorte) {
+    x = Math.max(0, Math.floor(x)); y = Math.max(0, Math.floor(y));
+    w = Math.min(lx.canvas.width - x, Math.ceil(w)); hh = Math.min(lx.canvas.height - y, Math.ceil(hh));
+    if (w < 1 || hh < 1) return;
+    const img = lx.getImageData(x, y, w, hh), d = img.data;
+    const chave = E.chaveVerde(recorte);
+    for (let i = 0; i < d.length; i += 4) {
+      if (!d[i + 3]) continue;
+      const [a, r, g, b] = chave(d[i], d[i + 1], d[i + 2]);
+      d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = Math.round(d[i + 3] * a);
+    }
+    lx.putImageData(img, x, y);
+  }
+
+  async function prepararRecorte() {
+    if (REC.seg || REC.estado === "carregando") return;
+    REC.estado = "carregando";
+    try {
+      const vision = await import(MP_URL + "/vision_bundle.mjs");
+      const arquivos = await vision.FilesetResolver.forVisionTasks(MP_URL + "/wasm");
+      REC.seg = await vision.ImageSegmenter.createFromOptions(arquivos, {
+        baseOptions: { modelAssetPath: MP_MODELO, delegate: "CPU" }, runningMode: "VIDEO",
+        outputConfidenceMasks: true, outputCategoryMask: false });
+      REC.estado = "pronto";
+    } catch (e) {
+      console.warn("recorte inteligente:", e);
+      REC.estado = "falhou";
+    }
+    desenharQuadro();
+    if (S.abaDir === "mascara") desenharDireita();
+  }
+
+  /* Apaga o fundo da camada (só a pessoa fica), com o modelo do MediaPipe. */
+  function recortePessoa(lx, x, y, w, hh, chave) {
+    if (!REC.seg) { prepararRecorte(); return false; }
+    const esc = Math.min(1, 256 / Math.max(w, hh));
+    const pw = Math.max(8, Math.round(w * esc)), ph = Math.max(8, Math.round(hh * esc));
+    let masc = REC.ultimo && REC.ultimo.chave === chave ? REC.ultimo.tela : null;
+    if (!masc) {
+      const peq = telaAux("pessoa-entrada", pw, ph);
+      const px = peq.getContext("2d", { willReadFrequently: true });
+      px.clearRect(0, 0, pw, ph);
+      px.drawImage(lx.canvas, x, y, w, hh, 0, 0, pw, ph);
+      REC.ts = Math.max(REC.ts + 1, performance.now());
+      const res = REC.seg.segmentForVideo(peq, REC.ts);
+      const ms = res.confidenceMasks || [];
+      if (!ms.length) return false;
+      const val = ms[0].getAsFloat32Array(), mw = ms[0].width, mh = ms[0].height, inv = ms.length > 1;
+      masc = telaAux("pessoa-mascara", mw, mh);
+      const mx = masc.getContext("2d");
+      const im = mx.createImageData(mw, mh);
+      for (let i = 0; i < val.length; i++) {
+        const v = inv ? 1 - val[i] : val[i];
+        im.data[i * 4 + 3] = Math.round(Math.max(0, Math.min(1, (v - 0.35) / 0.3)) * 255);
+      }
+      mx.putImageData(im, 0, 0);
+      for (const m of ms) m.close();
+      REC.ultimo = { chave, tela: masc };
+    }
+    lx.save();
+    lx.globalCompositeOperation = "destination-in";
+    lx.drawImage(masc, x, y, w, hh);
+    lx.restore();
+    return true;
+  }
+
+  /* Clipe com máscara, recorte ou fundo escolhido. */
+  function desenharClipeMascarado(ctx, seg, el, sw, sh, cw, ch, local) {
+    const c = seg.clipe, m = c.mascara || {}, rec = c.recorte || {};
+    desenharFundoDoClipe(ctx, c, el, sw, sh, cw, ch);
+    const [x, y, w, hh] = caixaDoConteudo(c, cw, ch, local);
+    const L = telaAux("camada", cw, ch);
+    const lx = L.getContext("2d", { willReadFrequently: true });
+    lx.clearRect(0, 0, cw, ch);
+    desenharConteudo(lx, el, sw, sh, c.ajuste, x, y, w, hh, local, true);
+    if (rec.modo === "verde") tiraVerde(lx, x, y, w, hh, rec);
+    else if (rec.modo === "inteligente") recortePessoa(lx, x, y, w, hh, `${c.id}:${(el.currentTime || 0).toFixed(3)}:${Math.round(x)},${Math.round(y)},${Math.round(w)},${Math.round(hh)}:${JSON.stringify(c.ajuste)}`);
+    if (temForma(m)) {
+      const [mx, my, mw, mh] = caixaDaMascara(m, cw, ch, local);
+      const F = telaAux("forma", cw, ch), fx = F.getContext("2d");
+      fx.clearRect(0, 0, cw, ch);
+      preencherForma(fx, m, mx, my, mw, mh, cw);
+      lx.save();
+      lx.globalCompositeOperation = m.inverter ? "destination-out" : "destination-in";
+      lx.drawImage(F, 0, 0);
+      lx.restore();
+    }
+    ctx.drawImage(L, 0, 0);
+    if (temForma(m) && m.forma === "moldura" && !m.inverter) {
+      const raio = Math.min((m.raio || 0) * cw / P.W, w / 2, hh / 2);
+      ctx.save(); ctx.strokeStyle = "#fff"; ctx.lineWidth = Math.max(3, Math.min(w, hh) * 0.012);
+      ctx.beginPath(); ctx.roundRect(x, y, w, hh, raio); ctx.stroke(); ctx.restore();
+    }
+    if (temForma(m) && S.tela === "editar" && S.abaDir === "mascara" && c.id === S.sel && !P.tocando) {
+      const [mx, my, mw, mh] = caixaDaMascara(m, cw, ch, local);
+      ctx.save(); ctx.setLineDash([8, 6]); ctx.strokeStyle = "#C9A8E8"; ctx.lineWidth = 2;
+      ctx.strokeRect(mx, my, mw, mh);
+      ctx.setLineDash([]); ctx.fillStyle = "#C9A8E8";
+      ctx.fillRect(mx + mw - 14, my + mh - 14, 14, 14);
+      ctx.restore();
+    }
   }
 
   function desenharQuadro() {
@@ -1031,33 +1225,10 @@
         const sw = el.videoWidth || el.naturalWidth, sh = el.videoHeight || el.naturalHeight;
         const m = seg.clipe.mascara || { forma: "nenhuma" };
         const localClipe = P.tempo - inicioDoClipe(seg.clipe);
-        if (m.forma === "nenhuma" || m.forma === "pessoa") desenharConteudo(ctx, el, sw, sh, seg.clipe.ajuste, 0, 0, cw, ch, localClipe);
-        else {
-          ctx.save();
-          ctx.filter = `blur(${Math.round(cw / 40)}px) brightness(0.85)`;
-          cobrir(ctx, el, sw, sh, -cw * 0.05, -ch * 0.05, cw * 1.1, ch * 1.1);
-          ctx.restore();
-          const [x, y, w, hh] = caixaDaMascara(m, cw, ch);
-          const raio = Math.min((m.raio || 0) * cw / P.W, w / 2, hh / 2);
-          ctx.save();
-          ctx.beginPath();
-          if (m.forma === "circulo") ctx.ellipse(x + w / 2, y + hh / 2, w / 2, hh / 2, 0, 0, Math.PI * 2);
-          else ctx.roundRect(x, y, w, hh, raio);
-          ctx.clip();
-          desenharConteudo(ctx, el, sw, sh, seg.clipe.ajuste, x, y, w, hh, localClipe);
-          ctx.restore();
-          if (m.forma === "moldura") {
-            ctx.save(); ctx.strokeStyle = "#fff"; ctx.lineWidth = Math.max(3, Math.min(w, hh) * 0.012);
-            ctx.beginPath(); ctx.roundRect(x, y, w, hh, raio); ctx.stroke(); ctx.restore();
-          }
-          if (S.tela === "editar" && S.abaDir === "mascara" && seg.clipe.id === S.sel) {
-            ctx.save(); ctx.setLineDash([8, 6]); ctx.strokeStyle = "#C9A8E8"; ctx.lineWidth = 2;
-            ctx.strokeRect(x, y, w, hh);
-            ctx.setLineDash([]); ctx.fillStyle = "#C9A8E8";
-            ctx.fillRect(x + w - 14, y + hh - 14, 14, 14);
-            ctx.restore();
-          }
-        }
+        const simples = !temForma(m) && !((seg.clipe.recorte || {}).modo && seg.clipe.recorte.modo !== "nenhum")
+          && (!(seg.clipe.fundo || {}).tipo || seg.clipe.fundo.tipo === "desfocado");
+        if (simples) desenharConteudo(ctx, el, sw, sh, seg.clipe.ajuste, 0, 0, cw, ch, localClipe);
+        else desenharClipeMascarado(ctx, seg, el, sw, sh, cw, ch, localClipe);
         desenharAlcasClipe(ctx, seg, el, sw, sh, cw, ch, localClipe);
         // opacidade do clipe (transições para o preto), igual a onefeed/render.py
         const aj = seg.clipe.ajuste || {};
@@ -1313,10 +1484,7 @@
       const seg = P.segs[indiceEm(P.tempo)];
       return c && seg && seg.clipe.id === c.id ? c : null;
     };
-    const caixaConteudo = (c) => {
-      const m = c.mascara || {};
-      return (m.forma && m.forma !== "nenhuma" && m.forma !== "pessoa") ? caixaDaMascara(m, 1, 1) : [0, 0, 1, 1];
-    };
+    const caixaConteudo = (c) => caixaDoConteudo(c, 1, 1, P.tempo - inicioDoClipe(c));
     const ponteiros = new Map();
     canvas.addEventListener("pointerdown", (ev) => {
       if (S.abaDir !== "mascara") {
@@ -1354,13 +1522,14 @@
       const seg = P.segs[indiceEm(P.tempo)];
       if (!c || !seg || seg.clipe.id !== c.id) return;
       const m = c.mascara;
-      if (m.forma === "nenhuma" || m.forma === "pessoa") return;
+      if (!temForma(m)) return;
       const r = canvas.getBoundingClientRect();
       const px = (ev.clientX - r.left) / r.width, py = (ev.clientY - r.top) / r.height;
-      const [bx, by, bw, bh] = caixaDaMascara(m, 1, 1);
+      const v = E.caixaNoTempo(m, P.tempo - inicioDoClipe(c));
+      const [bx, by, bw, bh] = [v.x, v.y, v.w, v.h];
       if (px < bx - 0.02 || px > bx + bw + 0.02 || py < by - 0.02 || py > by + bh + 0.02) return;
       const canto = px > bx + bw - 0.06 && py > by + bh - 0.04;
-      P.arrasto = { canto, px, py, m0: Object.assign({}, m) };
+      P.arrasto = { canto, px, py, m0: v, mascara: alvoDaMascara(c) };
       canvas.setPointerCapture(ev.pointerId);
       ev.preventDefault();
     });
@@ -1392,17 +1561,17 @@
         if (UI.atualizarAjuste) UI.atualizarAjuste();
         return;
       }
-      const m0 = P.arrasto.m0, m = c.mascara;
+      const m0 = P.arrasto.m0, m = c.mascara, alvoM = P.arrasto.mascara;
       const lim = (v, a, b) => Math.max(a, Math.min(b, v));
+      const por = (k, v) => definirAnimavel(alvoM, k, Math.round(v * 1000) / 1000);
       if (m.forma === "faixa") {
-        if (P.arrasto.canto) m.h = lim(m0.h + dy, 0.1, 1 - (m0.y ?? 0));
-        else m.y = lim((m0.y ?? 0.3) + dy, 0, 1 - m.h);
+        if (P.arrasto.canto) por("h", lim(m0.h + dy, 0.05, 1.5));
+        else por("y", lim(m0.y + dy, -0.5, 1));
       } else if (P.arrasto.canto) {
-        m.w = lim(m0.w + dx, 0.1, 1 - m0.x); m.h = lim(m0.h + dy, 0.06, 1 - m0.y);
+        por("w", lim(m0.w + dx, 0.05, 2)); por("h", lim(m0.h + dy, 0.03, 2));
       } else {
-        m.x = lim(m0.x + dx, 0, 1 - m0.w); m.y = lim(m0.y + dy, 0, 1 - m0.h);
+        por("x", lim(m0.x + dx, -1, 1)); por("y", lim(m0.y + dy, -1, 1));
       }
-      for (const k of ["x", "y", "w", "h"]) if (m[k] != null) m[k] = Math.round(m[k] * 1000) / 1000;
     });
     const soltar = (ev) => {
       ponteiros.delete(ev.pointerId);
@@ -2279,27 +2448,123 @@
     const c = clipeSel();
     if (!c) return semClipe();
     const m = c.mascara;
-    const formas = h("div", { class: "formas" }, ...FORMAS.map(([id, nome]) => {
-      const breve = id === "pessoa";
-      return h("button", { class: m.forma === id ? "ativa" : "", "aria-pressed": String(m.forma === id), disabled: breve, title: breve ? "Em breve" : null,
-        onclick: () => {
-          m.forma = id;
-          if (id === "circulo") { m.w = Math.min(m.w, 0.7); m.h = Math.round(m.w * P.W / P.H * 1000) / 1000; m.x = (1 - m.w) / 2; m.y = Math.min(m.y, 1 - m.h); }
-          if (id === "faixa") { m.h = m.h || 0.4; m.y = m.y ?? 0.3; }
-          mudou(); desenharDireita();
-        } }, nome, breve ? h("span", { class: "pequeno apagado", style: { display: "block" } }, "em breve") : null);
-    }));
-    const partes = [h("h2", {}, "Máscara: " + c.nome), formas];
-    if (m.forma !== "nenhuma") {
-      if (m.forma !== "circulo") partes.push(deslizante("Bordas arredondadas", m.raio ?? 40, 0, 200, 2, (v) => { m.raio = v; }, ""));
-      if (m.forma !== "moldura") partes.push(deslizante("Suavizar a borda", m.suave ?? 6, 0, 40, 1, (v) => { m.suave = v; }, ""));
-      partes.push(h("span", { class: "apagado pequeno" }, "Na prévia, arraste a área tracejada para mover e o quadradinho do canto para mudar o tamanho. Fora da máscara aparece o próprio vídeo desfocado."));
+    if (m.forma === "pessoa") m.forma = "nenhuma";
+    const rec = c.recorte = c.recorte || { modo: "nenhum" };
+    const fundo = c.fundo = c.fundo || { tipo: "desfocado" };
+    const redesenhar = () => { mudou(); desenharDireita(); desenharQuadro(); };
+    const pilulas = (lista, atual, aoEscolher) => h("div", { class: "linha" }, ...lista.map(([id, nome, desligado]) =>
+      h("button", { class: "pilula" + (atual === id ? " ativa" : ""), "aria-pressed": String(atual === id), disabled: !!desligado, title: desligado || null,
+        onclick: () => aoEscolher(id) }, nome)));
+    const cores = (atual, aoEscolher, rotulo, lista) => h("div", { class: "cores" },
+      ...lista.map((cor) => h("button", { "aria-label": rotulo + " " + cor, class: (atual || "").toUpperCase() === cor ? "ativa" : "",
+        style: { background: cor, borderColor: (atual || "").toUpperCase() === cor ? "#C9A8E8" : "#3A3A48" }, onclick: () => aoEscolher(cor) })),
+      h("input", { type: "color", value: atual || "#00FF00", "aria-label": rotulo + ": outra cor", style: { width: "36px", height: "32px", border: 0, background: "none" },
+        onchange: (ev) => aoEscolher(ev.target.value.toUpperCase()) }));
+
+    // 1. recorte do fundo
+    const secRecorte = h("div", { class: "cartao coluna", style: { gap: "10px" } },
+      h("strong", {}, "Recorte do fundo"),
+      pilulas([["nenhum", "Nenhum"], ["verde", "Fundo verde"], ["inteligente", "Recorte inteligente"]], rec.modo || "nenhum", (id) => {
+        rec.modo = id;
+        if (id === "inteligente") prepararRecorte();
+        redesenhar();
+      }));
+    if (rec.modo === "verde") {
+      secRecorte.append(
+        h("span", { class: "apagado pequeno" }, "Para vídeos gravados na frente de um pano ou parede verde (ou azul). Escolha a cor do fundo:"),
+        cores(rec.cor || "#00FF00", (v) => { rec.cor = v; redesenhar(); }, "Cor do fundo", ["#00FF00", "#00B140", "#0047BB"]),
+        h("button", { class: "btn", onclick: () => {
+          // pega a cor do canto de cima, à esquerda, da prévia
+          const seg = P.segs[indiceEm(P.tempo)];
+          const el = seg && midia(seg.clipe.arquivo, seg.clipe.tipo);
+          if (!el) return;
+          const t = telaAux("amostra", 8, 8), tx = t.getContext("2d", { willReadFrequently: true });
+          const sw = el.videoWidth || el.naturalWidth, sh = el.videoHeight || el.naturalHeight;
+          tx.drawImage(el, 0, 0, sw * 0.08, sh * 0.08, 0, 0, 8, 8);
+          const d = tx.getImageData(0, 0, 8, 8).data; let r = 0, g = 0, b = 0;
+          for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+          const n = d.length / 4, hex = (v) => Math.round(v / n).toString(16).padStart(2, "0");
+          rec.cor = ("#" + hex(r) + hex(g) + hex(b)).toUpperCase(); redesenhar(); avisar("Cor do fundo copiada do canto do vídeo.");
+        } }, "Pegar a cor do canto do vídeo"),
+        deslizante("Quanto tirar (tolerância)", Math.round((rec.tolerancia ?? 0.15) * 100), 2, 60, 1, (v) => { rec.tolerancia = v / 100; desenharQuadro(); }, ""),
+        deslizante("Suavizar a borda", Math.round((rec.suavidade ?? 0.08) * 100), 1, 40, 1, (v) => { rec.suavidade = v / 100; desenharQuadro(); }, ""),
+        deslizante("Tirar o verde das bordas", Math.round((rec.derramamento ?? 0.5) * 100), 0, 100, 5, (v) => { rec.derramamento = v / 100; desenharQuadro(); }, "%"));
+    } else if (rec.modo === "inteligente") {
+      secRecorte.append(h("span", { class: "apagado pequeno" },
+        "Acha a pessoa no vídeo e tira o resto, sem precisar de fundo verde. Funciona melhor com uma pessoa só, de frente, com boa luz."),
+        REC.estado === "carregando" ? h("div", { class: "alerta pequeno" }, "Preparando o recorte na prévia (só na primeira vez)…")
+          : REC.estado === "falhou" ? h("div", { class: "alerta aviso pequeno" }, "Não deu para mostrar o recorte nesta prévia, mas o vídeo final sai recortado.") : null);
     }
-    partes.push(h("button", { class: "btn", onclick: () => {
-      for (const o of S.ed.clipes) if (o !== c) o.mascara = Object.assign({}, m);
-      mudou(); avisar("Máscara aplicada em todos os clipes.");
-    } }, "Usar esta máscara em todos os clipes"));
-    return h("div", { class: "coluna" }, ...partes);
+
+    // 2. forma
+    const secForma = h("div", { class: "cartao coluna", style: { gap: "10px" } },
+      h("strong", {}, "Forma"),
+      h("div", { class: "formas" }, ...FORMAS.map(([id, nome]) => h("button", { class: m.forma === id ? "ativa" : "", "aria-pressed": String(m.forma === id),
+        onclick: () => {
+          const antes = m.forma;
+          m.forma = id;
+          if ((id === "circulo" || id === "estrela" || id === "coracao" || id === "losango") && antes !== id && !(m.chaves || []).length) {
+            m.w = Math.min(m.w ?? 0.6, 0.7); m.h = Math.round(m.w * P.W / P.H * 1000) / 1000; m.x = (1 - m.w) / 2; m.y = Math.max(0, Math.min(m.y ?? 0.3, 1 - m.h));
+          }
+          if (id === "faixa") { m.h = m.h || 0.4; m.y = m.y ?? 0.3; }
+          if (id === "texto" && !m.texto) { m.texto = "CASA"; m.x = 0.05; m.w = 0.9; }
+          redesenhar();
+        } }, nome))));
+    if (temForma(m)) {
+      if (m.forma === "texto") {
+        secForma.append(
+          h("label", { class: "campo" }, "Texto da máscara (o vídeo aparece dentro das letras)",
+            h("input", { value: m.texto || "", maxlength: "40", oninput: (ev) => { m.texto = ev.target.value; desenharQuadro(); }, onchange: () => mudou() })),
+          pilulas(Object.entries(E.FONTES_TEXTO).map(([id, f]) => [id, f.nome]), m.fonte || "impacto", (id) => { m.fonte = id; redesenhar(); }));
+      }
+      secForma.append(h("label", { class: "linha" },
+        h("input", { type: "checkbox", checked: !!m.inverter, onchange: (ev) => { m.inverter = ev.target.checked; redesenhar(); } }),
+        "Inverter (o vídeo aparece fora da forma; dentro fica o fundo)"));
+      if (["cartao", "faixa", "moldura"].includes(m.forma)) secForma.append(deslizante("Bordas arredondadas", m.raio ?? 40, 0, 200, 2, (v) => { m.raio = v; desenharQuadro(); }, ""));
+      if (m.forma !== "moldura") secForma.append(deslizante("Suavizar a borda", m.suave ?? 6, 0, 40, 1, (v) => { m.suave = v; desenharQuadro(); }, ""));
+      secForma.append(h("span", { class: "apagado pequeno" }, "Na prévia, arraste a área tracejada para mover e o quadradinho do canto para mudar o tamanho."),
+        secaoPontos(alvoDaMascara(c), inicioDoClipe(c), "a máscara"),
+        h("span", { class: "apagado pequeno" }, "Dica: marque um ponto com a forma pequena no começo do clipe e outro com ela grande mais à frente: ela abre e revela o vídeo."));
+    }
+
+    // 3. fundo
+    const fotos = S.ed.clipes.filter((o) => o.tipo === "foto");
+    const entrada = h("input", { type: "file", accept: "image/*", class: "oculto", onchange: (ev) => {
+      const f = ev.target.files[0]; ev.target.value = "";
+      if (!f) return;
+      const nome = `fundo-${aleatorio(4)}.${extensao(f.name) || "jpg"}`;
+      S.locais["fundo:" + nome] = { url: URL.createObjectURL(f) };
+      enviar(`p/${S.ed.id}/${nome}`, f, "fundo:" + nome);
+      fundo.tipo = "imagem"; fundo.arquivo = nome; redesenhar();
+    } });
+    const secFundo = h("div", { class: "cartao coluna", style: { gap: "10px" } },
+      h("strong", {}, "Fundo (o que aparece atrás)"),
+      pilulas([["desfocado", "Vídeo desfocado"], ["cor", "Cor"], ["imagem", "Foto"], ["transparente", "Transparente", "Em breve, junto com a faixa de vídeo por cima"]],
+        fundo.tipo || "desfocado", (id) => { fundo.tipo = id; if (id === "cor" && !fundo.cor) fundo.cor = "#000000"; redesenhar(); }));
+    if (fundo.tipo === "cor") secFundo.append(cores(fundo.cor, (v) => { fundo.cor = v; redesenhar(); }, "Cor do fundo",
+      ["#000000", "#FFFFFF", "#83599F", "#2F63B8", "#FFD54A", "#5FD3A0"]));
+    if (fundo.tipo === "imagem") {
+      secFundo.append(h("button", { class: "btn", onclick: () => entrada.click() }, "Enviar uma foto de fundo"), entrada);
+      if (fotos.length) secFundo.append(h("span", { class: "apagado pequeno" }, "Ou use uma foto deste vídeo:"),
+        h("div", { class: "linha" }, ...fotos.map((o) => {
+          const local = S.locais[o.arquivo] || {};
+          return h("button", { class: "miniatura-fundo" + (fundo.arquivo === o.arquivo ? " ativa" : ""), "aria-label": "Usar " + o.nome + " como fundo",
+            onclick: () => { fundo.arquivo = o.arquivo; redesenhar(); } }, local.url ? h("img", { src: local.url, alt: "" }) : o.nome);
+        })));
+      if (!fundo.arquivo) secFundo.append(h("span", { class: "alerta aviso pequeno" }, "Escolha uma foto. Até lá fica o vídeo desfocado."));
+    }
+
+    return h("div", { class: "coluna" },
+      h("h2", {}, "Máscara e recorte: " + c.nome),
+      secRecorte, secForma, secFundo,
+      h("button", { class: "btn", onclick: () => {
+        for (const o of S.ed.clipes) if (o !== c) {
+          o.mascara = JSON.parse(JSON.stringify(m));
+          o.recorte = JSON.parse(JSON.stringify(rec));
+          o.fundo = JSON.parse(JSON.stringify(fundo));
+        }
+        mudou(); avisar("Máscara, recorte e fundo aplicados em todos os clipes.");
+      } }, "Usar em todos os clipes"));
   }
 
   function painelCapa() {
@@ -2458,6 +2723,11 @@
         if (k.t < -0.01 || ini + k.t > fim + 0.01) continue;
         b.append(h("span", { class: "ponto-chave", style: { left: Math.round(k.t * pps) + "px" }, title: "Ponto de animação em " + fmt(ini + k.t),
           onpointerdown: (ev) => { ev.stopPropagation(); ev.preventDefault(); if (S.sel !== c.id) selecionar(c.id, false); buscar(ini + k.t + 0.001); S.abaDir = "ajustar"; desenharDireita(); } }));
+      }
+      for (const k of (c.mascara && c.mascara.chaves) || []) {
+        if (k.t < -0.01 || ini + k.t > fim + 0.01) continue;
+        b.append(h("span", { class: "ponto-chave mascara", style: { left: Math.round(k.t * pps) + "px" }, title: "Ponto da máscara em " + fmt(ini + k.t),
+          onpointerdown: (ev) => { ev.stopPropagation(); ev.preventDefault(); if (S.sel !== c.id) selecionar(c.id, false); buscar(ini + k.t + 0.001); S.abaDir = "mascara"; desenharDireita(); } }));
       }
       if (sel) {
         b.append(alcaDeCorte(c, "esq", b), alcaDeCorte(c, "dir", b));

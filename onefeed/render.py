@@ -15,6 +15,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from . import animacao as an
 from . import camadas
 from . import edicao as ed
+from . import legendas
+from . import mascaras
 
 FPS = 30
 VOZES = ("pt-BR-FranciscaNeural", "pt-BR-AntonioNeural", "pt-BR-ThalitaNeural")
@@ -234,35 +236,50 @@ def _fundo_desfocado(np, cv2, img, W, H):
     return grande * 0.85
 
 
-def renderizar_trecho_quadros(seg, origem, pasta, n, largura, altura, volume_original, inicio_clipe):
-    """Mesmo resultado de renderizar_trecho, mas calculando cada quadro: permite zoom, posição e giro
-    que mudam com o tempo (pontos de animação) e giro livre. Mesma conta da prévia (desenharConteudo)."""
+_segmentador = None
+
+
+def _cor_bgr(hexa):
+    h = (hexa or "#000000").lstrip("#")
+    return (int(h[4:6], 16), int(h[2:4], 16), int(h[0:2], 16))
+
+
+def renderizar_trecho_quadros(seg, origem, pasta, n, largura, altura, volume_original, inicio_clipe, fundos=None):
+    """Mesmo resultado de renderizar_trecho, mas calculando cada quadro. Permite: zoom, posição e giro que
+    mudam com o tempo; máscaras novas (estrela, coração, losango, texto), invertidas ou animadas; recorte do
+    fundo (verde ou inteligente) e fundo à escolha. Mesma conta da prévia (desenharConteudo e desenharClipe)."""
     import cv2
     import numpy as np
 
+    global _segmentador
     clipe = seg["clipe"]
     foto = clipe.get("tipo") == "foto"
     dur = seg["saida_fim"] - seg["saida_ini"]
     quadros = max(1, round(dur * FPS))
-    mascara = clipe.get("mascara") or {}
+    mascara = dict(clipe.get("mascara") or {})
     forma = mascara.get("forma") or "nenhuma"
     if forma == "pessoa":
         forma = "nenhuma"
+    inverter = bool(mascara.get("inverter")) and forma != "nenhuma"
+    recorte = clipe.get("recorte") or {}
+    modo_rec = recorte.get("modo") or "nenhum"
+    fundo_cfg = clipe.get("fundo") or {}
+    tipo_fundo = fundo_cfg.get("tipo") or "desfocado"
     ajuste = ajuste_do_clipe(clipe)
     ajuste["chaves"] = (clipe.get("ajuste") or {}).get("chaves") or []
-    for k in ("rot",):
-        ajuste[k] = float((clipe.get("ajuste") or {}).get(k) or 0)
-    if forma == "nenhuma":
-        bx, by, BW, BH = 0, 0, largura, altura
-    else:
-        bx, by, BW, BH = _caixa(mascara, largura, altura)
+    ajuste["rot"] = float((clipe.get("ajuste") or {}).get("rot") or 0)
 
-    # tamanho de trabalho: o lado maior até 2x a área de destino (qualidade boa no zoom, sem pesar)
+    fonte_texto = None
+    if forma == "texto":
+        _nome, arq = legendas.FONTES_TEXTO.get(mascara.get("fonte") or "impacto", legendas.FONTES_TEXTO["impacto"])
+        cand = legendas.PASTA_FONTES / arq
+        fonte_texto = cand if cand.exists() else next(iter(sorted(legendas.PASTA_FONTES.glob("*.ttf"))), None)
+
+    # tamanho de trabalho: o lado maior até 2x a tela (qualidade boa no zoom, sem pesar)
     w0, h0 = _dimensoes(origem)
     if ajuste["girar"] in (90, 270):
         w0, h0 = h0, w0
-    lim = 2 * max(BW, BH)
-    esc0 = min(1.0, lim / max(w0, h0))
+    esc0 = min(1.0, 2 * max(largura, altura) / max(w0, h0))
     sw, sh = max(2, round(w0 * esc0 / 2) * 2), max(2, round(h0 * esc0 / 2) * 2)
 
     entradas = (["-loop", "1", "-framerate", str(FPS), "-t", f"{dur + 0.1:.3f}", "-i", str(origem)] if foto
@@ -273,16 +290,36 @@ def renderizar_trecho_quadros(seg, origem, pasta, n, largura, altura, volume_ori
     leitor = subprocess.Popen(["ffmpeg", "-v", "error", *entradas, "-vf", filtro, "-frames:v", str(quadros),
                                "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
 
-    alfa_mascara = moldura = None
-    if forma != "nenhuma":
-        arq_mascara = pasta / f"mascara-{n:03d}.png"
-        desenhar_mascara(mascara, BW, BH, arq_mascara)
-        alfa_mascara = (np.asarray(Image.open(arq_mascara).convert("L"), dtype=np.float32) / 255)[..., None]
-        if forma == "moldura":
-            arq_moldura = pasta / f"moldura-{n:03d}.png"
-            desenhar_moldura(mascara, BW, BH, arq_moldura)
-            m = np.asarray(Image.open(arq_moldura).convert("RGBA"), dtype=np.float32)
-            moldura = (m[..., 2::-1], m[..., 3:4] / 255)  # BGR e alfa
+    # o que aparece atrás
+    fundo_fixo = None
+    if tipo_fundo == "cor":
+        fundo_fixo = np.empty((altura, largura, 3), np.float32)
+        fundo_fixo[:] = _cor_bgr(fundo_cfg.get("cor") or "#000000")
+    elif tipo_fundo == "imagem" and fundos and fundos.get(fundo_cfg.get("arquivo")):
+        img = cv2.imread(str(fundos[fundo_cfg["arquivo"]]), cv2.IMREAD_COLOR)
+        if img is not None:
+            fundo_fixo = _cobrir_np(np, cv2, img, largura, altura).astype(np.float32)
+    if tipo_fundo == "transparente":
+        fundo_fixo = np.zeros((altura, largura, 3), np.float32)  # sem vídeo por baixo ainda: fica preto
+
+    if modo_rec == "inteligente" and _segmentador is None:
+        _segmentador = mascaras.Segmentador()
+
+    cache_forma, cache_moldura = {}, {}
+
+    def forma_em(BW, BH):
+        if (BW, BH) not in cache_forma:
+            img = mascaras.desenhar_forma(dict(mascara, forma=forma), BW, BH, fonte_texto)
+            cache_forma[(BW, BH)] = (np.asarray(img, dtype=np.float32) / 255)[..., None]
+        return cache_forma[(BW, BH)]
+
+    def moldura_em(BW, BH):
+        if (BW, BH) not in cache_moldura:
+            arq = pasta / f"moldura-{n:03d}.png"
+            desenhar_moldura(mascara, BW, BH, arq)
+            m = np.asarray(Image.open(arq).convert("RGBA"), dtype=np.float32)
+            cache_moldura[(BW, BH)] = (m[..., 2::-1].copy(), m[..., 3:4] / 255)
+        return cache_moldura[(BW, BH)]
 
     vol = max(0.0, float(volume_original)) / 100 * max(0.0, float(clipe.get("volume", 100))) / 100
     if not foto and tem_audio(origem):
@@ -299,7 +336,6 @@ def renderizar_trecho_quadros(seg, origem, pasta, n, largura, altura, volume_ori
                                  "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
                                  "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", str(saida)],
                                 stdin=subprocess.PIPE)
-    base = (max if ajuste["modo"] != "caber" else min)(BW / sw, BH / sh)
     ultimo = None
     try:
         for k in range(quadros):
@@ -311,25 +347,52 @@ def renderizar_trecho_quadros(seg, origem, pasta, n, largura, altura, volume_ori
             src = ultimo
             local = seg["saida_ini"] + k / FPS - inicio_clipe
             a = an.ajuste_no_tempo(ajuste, local)
+
+            # área onde a imagem do clipe é encaixada
+            if forma == "nenhuma" or inverter:
+                bx, by, BW, BH = 0, 0, largura, altura
+            else:
+                cx = mascaras.caixa_no_tempo(mascara, local)
+                BW = max(2, round(min(2.5, max(0.02, cx["w"])) * largura))
+                BH = max(2, round(min(2.5, max(0.02, cx["h"])) * altura))
+                bx, by = round(cx["x"] * largura), round(cx["y"] * altura)
+
+            base = (max if ajuste["modo"] != "caber" else min)(BW / sw, BH / sh)
             esc = base * max(0.05, a["zoom"])
             ang = math.radians(a["rot"])
             c, s_ = math.cos(ang) * esc, math.sin(ang) * esc
-            cx, cy = BW / 2 + a["x"] * BW, BH / 2 + a["y"] * BH
-            M = np.array([[c, -s_, cx - (c * sw / 2 - s_ * sh / 2)],
-                          [s_, c, cy - (s_ * sw / 2 + c * sh / 2)]], dtype=np.float32)
-            conteudo = cv2.warpAffine(src, M, (BW, BH), flags=cv2.INTER_LINEAR, borderValue=(0, 0, 0)).astype(np.float32)
-            cobre = cv2.warpAffine(np.full((sh, sw), 255, np.uint8), M, (BW, BH), flags=cv2.INTER_LINEAR)
-            cobre = (cobre.astype(np.float32) / 255)[..., None]
-            caixa = conteudo * cobre + _fundo_desfocado(np, cv2, src, BW, BH) * (1 - cobre)
-            if alfa_mascara is None:
-                quadro = caixa
+            ccx, ccy = BW / 2 + a["x"] * BW, BH / 2 + a["y"] * BH
+            M = np.array([[c, -s_, ccx - (c * sw / 2 - s_ * sh / 2)],
+                          [s_, c, ccy - (s_ * sw / 2 + c * sh / 2)]], dtype=np.float32)
+            conteudo = cv2.warpAffine(src, M, (BW, BH), flags=cv2.INTER_LINEAR, borderValue=(0, 0, 0))
+            alfa = cv2.warpAffine(np.full((sh, sw), 255, np.uint8), M, (BW, BH), flags=cv2.INTER_LINEAR)
+            alfa = (alfa.astype(np.float32) / 255)[..., None]
+            conteudo_f = conteudo.astype(np.float32)
+            if modo_rec == "verde":
+                av, conteudo_f = mascaras.alfa_verde(np, conteudo, recorte)
+                alfa = alfa * av[..., None]
+            elif modo_rec == "inteligente":
+                alfa = alfa * _segmentador.alfa(np, cv2, conteudo)[..., None]
+
+            fundo = fundo_fixo if fundo_fixo is not None else _fundo_desfocado(np, cv2, src, largura, altura)
+            quadro = fundo.copy()
+            if forma != "nenhuma" and inverter:
+                cx = mascaras.caixa_no_tempo(mascara, local)
+                FW = max(2, round(min(2.5, max(0.02, cx["w"])) * largura))
+                FH = max(2, round(min(2.5, max(0.02, cx["h"])) * altura))
+                buraco = np.zeros((altura, largura, 1), np.float32)
+                _colar_np(buraco, forma_em(FW, FH), round(cx["x"] * largura), round(cx["y"] * altura))
+                alfa = alfa * (1 - buraco)
+            elif forma != "nenhuma":
+                alfa = alfa * forma_em(BW, BH)
+            camada = conteudo_f * alfa
+            if (bx, by, BW, BH) == (0, 0, largura, altura):
+                quadro = camada + quadro * (1 - alfa)
             else:
-                quadro = _fundo_desfocado(np, cv2, src, largura, altura)
-                area = quadro[by:by + BH, bx:bx + BW]
-                quadro[by:by + BH, bx:bx + BW] = caixa * alfa_mascara + area * (1 - alfa_mascara)
-                if moldura is not None:
-                    area = quadro[by:by + BH, bx:bx + BW]
-                    quadro[by:by + BH, bx:bx + BW] = moldura[0] * moldura[1] + area * (1 - moldura[1])
+                _misturar_np(quadro, camada, alfa, bx, by)
+                if forma == "moldura":
+                    cor_m, alfa_m = moldura_em(BW, BH)
+                    _misturar_np(quadro, cor_m * alfa_m, alfa_m, bx, by)
             if a.get("opacidade", 1) < 0.999:  # some no preto (transição)
                 quadro = quadro * max(0.0, float(a["opacidade"]))
             escritor.stdin.write(np.clip(quadro, 0, 255).astype(np.uint8).tobytes())
@@ -339,8 +402,31 @@ def renderizar_trecho_quadros(seg, origem, pasta, n, largura, altura, volume_ori
         escritor.stdin.close()
         escritor.wait()
     if escritor.returncode != 0 or not saida.exists():
-        raise RuntimeError(f"não consegui montar o clipe animado '{clipe.get('nome') or clipe.get('arquivo')}'")
+        raise RuntimeError(f"não consegui montar o clipe '{clipe.get('nome') or clipe.get('arquivo')}'")
     return saida
+
+
+def _recorte_np(H, W, x, y, h, w):
+    """Parte de uma área (x, y, w, h) que cai dentro da tela, e o pedaço correspondente da área."""
+    x0, y0, x1, y1 = max(0, x), max(0, y), min(W, x + w), min(H, y + h)
+    if x1 <= x0 or y1 <= y0:
+        return None
+    return (slice(y0, y1), slice(x0, x1)), (slice(y0 - y, y1 - y), slice(x0 - x, x1 - x))
+
+
+def _misturar_np(quadro, camada_pre, alfa, x, y):
+    """quadro[área] = camada (já multiplicada pelo alfa) + quadro * (1 - alfa), cortando o que sai da tela."""
+    r = _recorte_np(quadro.shape[0], quadro.shape[1], x, y, alfa.shape[0], alfa.shape[1])
+    if r:
+        dst, src = r
+        quadro[dst] = camada_pre[src] + quadro[dst] * (1 - alfa[src])
+
+
+def _colar_np(destino, img, x, y):
+    r = _recorte_np(destino.shape[0], destino.shape[1], x, y, img.shape[0], img.shape[1])
+    if r:
+        dst, src = r
+        destino[dst] = img[src]
 
 
 # ---------- narração ----------
@@ -419,7 +505,7 @@ def gerar_capa(base, texto, largura, altura, destino):
 # ---------- tudo junto ----------
 
 def renderizar(edicao_dados, transcricao, arquivos, trilha, pasta, destino, capa_destino, capa_enviada=None,
-               narracao_gravada=None, adesivos=None):
+               narracao_gravada=None, adesivos=None, fundos=None):
     """arquivos: {nome do arquivo do clipe: caminho local}. trilha: caminho da música ou None.
     Devolve um resumo (duração, se teve legenda, etc.)."""
     pasta = Path(pasta)
@@ -436,9 +522,9 @@ def renderizar(edicao_dados, transcricao, arquivos, trilha, pasta, destino, capa
     trechos = []
     for n, seg in enumerate(segs):
         origem = arquivos[seg["clipe"]["arquivo"]]
-        if an.clipe_animado(seg["clipe"]):
+        if an.clipe_animado(seg["clipe"]) or mascaras.precisa_quadros(seg["clipe"]):
             trechos.append(renderizar_trecho_quadros(seg, origem, pasta, n, largura, altura, audio_cfg.get("original", 100),
-                                                     inicio_clipe[seg["clipe"]["id"]]))
+                                                     inicio_clipe[seg["clipe"]["id"]], fundos=fundos))
         else:
             trechos.append(renderizar_trecho(seg, origem, pasta, n, largura, altura, audio_cfg.get("original", 100)))
     lista = pasta / "trechos.txt"

@@ -149,9 +149,17 @@ def main(args):
         for a in edicao.get("adesivos") or []:
             if a.get("arquivo") and a["arquivo"] not in adesivos:
                 adesivos[a["arquivo"]] = envios.do_projeto(projeto, a["arquivo"], tmp / f"adesivo-{a['arquivo']}")
+        fundos = {}
+        for c in edicao.get("clipes") or []:
+            arq = (c.get("fundo") or {}).get("arquivo")
+            if arq and arq not in fundos:
+                if arq in arquivos:          # uma foto da própria linha do tempo
+                    fundos[arq] = arquivos[arq]
+                else:
+                    fundos[arq] = envios.do_projeto(projeto, arq, tmp / f"fundo-{arq}")
         video, capa = tmp / f"{projeto}.mp4", tmp / f"{projeto}-capa.jpg"
         info = render.renderizar(edicao, transcricao, arquivos, trilha, tmp / "trabalho", video, capa, capa_enviada,
-                                 narracao_gravada=gravada, adesivos=adesivos)
+                                 narracao_gravada=gravada, adesivos=adesivos, fundos=fundos)
         if sem_enviar:
             Path("saida").mkdir(exist_ok=True)
             shutil.copy(video, "saida")

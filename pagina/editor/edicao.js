@@ -253,6 +253,60 @@
     return { ativa, visiveis, pulo: Math.round(pulo * 1000) / 1000, efeito: efeitos(camada, t) };
   }
 
+  // ---------- máscaras e recorte: mesmas contas de onefeed/mascaras.py ----------
+  function caixaNoTempo(m, local) {
+    m = m || {};
+    const num = (v, p) => (v == null || isNaN(+v) ? p : +v);
+    const base = { x: num(m.x, 0.08), y: num(m.y, 0.3), w: num(m.w, 0.84), h: num(m.h, 0.4) };
+    const v = {};
+    for (const k of Object.keys(base)) v[k] = valorChave(m.chaves, k, local, base[k]);
+    if ((m.forma || "") === "faixa") { v.x = 0; v.w = 1; }
+    return v;
+  }
+
+  function pontosEstrela(W, H, n = 5, interno = 0.45) {
+    const pts = [];
+    for (let k = 0; k < 2 * n; k++) {
+      const r = k % 2 === 0 ? 1 : interno, a = -Math.PI / 2 + k * Math.PI / n;
+      pts.push([W / 2 + Math.cos(a) * r * W / 2, H / 2 + Math.sin(a) * r * H / 2]);
+    }
+    return pts;
+  }
+
+  function pontosCoracao(W, H, passos = 80) {
+    const bruto = [];
+    for (let k = 0; k < passos; k++) {
+      const t = 2 * Math.PI * k / passos;
+      bruto.push([16 * Math.pow(Math.sin(t), 3), -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]);
+    }
+    const xs = bruto.map((p) => p[0]), ys = bruto.map((p) => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    return bruto.map(([x, y]) => [(x - x0) / (x1 - x0) * W, (y - y0) / (y1 - y0) * H]);
+  }
+
+  function pontosLosango(W, H) { return [[W / 2, 0], [W, H / 2], [W / 2, H], [0, H / 2]]; }
+
+  /* Prepara o fundo verde: devolve uma função (r, g, b) -> [alfa, r, g, b] com o verde tirado das bordas. */
+  function chaveVerde(recorte) {
+    recorte = recorte || {};
+    const cor = (recorte.cor || "#00FF00").replace("#", "");
+    const kr = parseInt(cor.slice(0, 2), 16), kg = parseInt(cor.slice(2, 4), 16), kb = parseInt(cor.slice(4, 6), 16);
+    const cb = (r, g, b) => 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+    const cr = (r, g, b) => 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+    const kcb = cb(kr, kg, kb), kcr = cr(kr, kg, kb);
+    const tol = recorte.tolerancia ?? 0.15, suav = Math.max(1e-3, recorte.suavidade ?? 0.08), derr = recorte.derramamento ?? 0.5;
+    const verde = kg >= kb;
+    return (r, g, b) => {
+      const d = Math.hypot(cb(r, g, b) - kcb, cr(r, g, b) - kcr) / 181;
+      const alfa = lim((d - tol) / suav);
+      if (derr > 0) {
+        if (verde) { const l = (r + b) / 2; if (g > l) g -= (g - l) * derr; }
+        else { const l = (r + g) / 2; if (b > l) b -= (b - l) * derr; }
+      }
+      return [alfa, r, g, b];
+    };
+  }
+
   /* Onde está o tempo t do vídeo final: qual pedaço e qual momento do arquivo de origem. */
   function ondeEsta(segs, t) {
     for (const s of segs) {
@@ -263,7 +317,8 @@
 
   const api = { FORMATOS, ESTILOS, POSICOES, FONTES_TEXTO, FOTO_PADRAO, tamanho, faixaDoClipe, trechosDeFala, segmentos,
     duracaoTotal, palavrasNoVideo, fontesDeAudio, blocosDeLegenda, ondeEsta,
-    PROPS_CAMADA, PROPS_CLIPE, valorChave, efeitos, estadoCamada, ajusteNoTempo, estadoLegenda };
+    PROPS_CAMADA, PROPS_CLIPE, valorChave, efeitos, estadoCamada, ajusteNoTempo, estadoLegenda,
+    caixaNoTempo, pontosEstrela, pontosCoracao, pontosLosango, chaveVerde };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Edicao = api;
 })(this);

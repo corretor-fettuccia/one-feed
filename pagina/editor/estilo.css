@@ -251,3 +251,7 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .item-giphy.figurinha img { object-fit: contain; }
 .item-giphy:hover, .item-giphy:focus-visible { border-color: var(--roxo-forte); }
 .item-giphy:disabled { opacity: .5; }
+.ponto-chave.mascara { background: #C9A8E8; top: 78%; }
+.miniatura-fundo { width: 56px; height: 72px; padding: 0; border-radius: 8px; overflow: hidden; border: 2px solid var(--linha); background: var(--campo); color: var(--texto2); font-size: 11px; }
+.miniatura-fundo.ativa { border-color: var(--roxo-forte); }
+.miniatura-fundo img { width: 100%; height: 100%; object-fit: cover; display: block; }

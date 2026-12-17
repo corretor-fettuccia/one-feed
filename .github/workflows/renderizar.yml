@@ -60,6 +60,11 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fontconfig >/dev/null
           scripts/baixar_fontes.sh
+          # modelo do recorte inteligente (MediaPipe, o mesmo usado na prévia do editor)
+          mkdir -p modelos
+          curl -fsSL --retry 3 -o modelos/selfie_segmenter.tflite \
+            https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite \
+            || echo "::warning::não consegui baixar o modelo do recorte inteligente"
           pip install -r requirements.txt -r requirements-editor.txt
 
       - name: Montar o vídeo e agendar
