@@ -40,7 +40,19 @@
   ],
   "audio": {
     "original": 100,
-    "trilha": null,
+    "trilha": {
+      "volume": 60,
+      "abaixar_na_fala": true,
+      "fonte": "openverse",
+      "id": "394ae39d-127a-4989-8aee-9a1a78619c1b",
+      "url": "https://prod-1.storage.jamendo.com/?trackid=1670484&format=mp32",
+      "titulo": "Inspiring Corporate",
+      "autor": "Soundrider/Dope",
+      "licenca": "by",
+      "licenca_versao": "3.0",
+      "licenca_url": "https://creativecommons.org/licenses/by/3.0/",
+      "pagina": "https://www.jamendo.com/track/1670484"
+    },
     "narracao": {
       "ativa": false,
       "fonte": "tts",
@@ -125,5 +137,5 @@
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-18 00:08",
-  "atualizado_em": "2026-12-18 00:12"
+  "atualizado_em": "2026-12-18 00:13"
 }
