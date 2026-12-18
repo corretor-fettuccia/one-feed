@@ -128,7 +128,7 @@
       "entrada": "aparecer",
       "saida": "nenhuma",
       "continuo": "nenhum",
-      "escala": 1,
+      "escala": 0.93,
       "rot": 0,
       "opacidade": 1,
       "chaves": []
