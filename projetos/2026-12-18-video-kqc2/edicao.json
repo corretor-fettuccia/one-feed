@@ -40,7 +40,15 @@
   ],
   "audio": {
     "original": 100,
-    "trilha": null,
+    "trilha": {
+      "volume": 60,
+      "abaixar_na_fala": true,
+      "fonte": "envio",
+      "arquivo": "aerosmith-sweet-emotion-qk3.mp3",
+      "titulo": "Aerosmith_-_Sweet_Emotion",
+      "autor": "",
+      "licenca": ""
+    },
     "narracao": {
       "ativa": false,
       "fonte": "tts",
@@ -110,5 +118,5 @@
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-18 01:08",
-  "atualizado_em": "2026-12-18 01:10"
+  "atualizado_em": "2026-12-18 01:13"
 }
