@@ -140,7 +140,7 @@
       "fim": 15.19,
       "x": 0.5,
       "y": 0.442,
-      "fonte": "classica",
+      "fonte": "moderna",
       "tamanho": 80,
       "cor": "#FFFFFF",
       "fundo": "contorno",
@@ -160,7 +160,7 @@
       "fim": 23.3,
       "x": 0.511,
       "y": 0.482,
-      "fonte": "classica",
+      "fonte": "moderna",
       "tamanho": 80,
       "cor": "#FFFFFF",
       "fundo": "contorno",
@@ -168,7 +168,7 @@
       "entrada": "aparecer",
       "saida": "nenhuma",
       "continuo": "nenhum",
-      "escala": 1,
+      "escala": 1.452,
       "rot": 0,
       "opacidade": 1,
       "chaves": []
@@ -217,5 +217,5 @@
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-18 00:08",
-  "atualizado_em": "2026-12-18 00:18"
+  "atualizado_em": "2026-12-18 00:19"
 }
