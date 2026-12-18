@@ -2,7 +2,7 @@
   "versao": 1,
   "id": "2026-12-18-video-cy5w",
   "titulo": "Novo vídeo",
-  "formato": "16:9",
+  "formato": "9:16",
   "clipes": [
     {
       "id": "cyu7hg",
@@ -104,5 +104,5 @@
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-18 00:08",
-  "atualizado_em": "2026-12-18 00:08"
+  "atualizado_em": "2026-12-18 00:09"
 }
