@@ -152,6 +152,26 @@
       "rot": 0,
       "opacidade": 1,
       "chaves": []
+    },
+    {
+      "id": "tkdtkk",
+      "texto": "Seu texto aqui",
+      "inicio": 16.5,
+      "fim": 23.07,
+      "x": 0.5,
+      "y": 0.4,
+      "fonte": "negrito",
+      "tamanho": 80,
+      "cor": "#FFFFFF",
+      "fundo": "contorno",
+      "cor_fundo": "#000000",
+      "entrada": "aparecer",
+      "saida": "nenhuma",
+      "continuo": "nenhum",
+      "escala": 1,
+      "rot": 0,
+      "opacidade": 1,
+      "chaves": []
     }
   ],
   "adesivos": [],
