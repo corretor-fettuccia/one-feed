@@ -215,12 +215,12 @@
     },
     {
       "id": "txvdnt",
-      "texto": "Seu texto aqui",
+      "texto": "Por perder\no medo de \ntentar.",
       "inicio": 32.7,
       "fim": 38.49,
       "x": 0.5,
       "y": 0.4,
-      "fonte": "negrito",
+      "fonte": "moderna",
       "tamanho": 80,
       "cor": "#FFFFFF",
       "fundo": "contorno",
@@ -228,7 +228,7 @@
       "entrada": "aparecer",
       "saida": "nenhuma",
       "continuo": "nenhum",
-      "escala": 1,
+      "escala": 1.548,
       "rot": 0,
       "opacidade": 1,
       "chaves": []
