@@ -105,9 +105,9 @@
       "id": "tybghe",
       "texto": "Háin foi sorte...",
       "inicio": 0,
-      "fim": 32.85,
-      "x": 0.5,
-      "y": 0.4,
+      "fim": 40.55,
+      "x": 0.511,
+      "y": 0.354,
       "fonte": "negrito",
       "tamanho": 80,
       "cor": "#FFFFFF",
@@ -125,5 +125,5 @@
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-18 00:08",
-  "atualizado_em": "2026-12-18 00:09"
+  "atualizado_em": "2026-12-18 00:10"
 }
