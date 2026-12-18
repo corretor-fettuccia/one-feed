@@ -195,11 +195,11 @@
     },
     {
       "id": "t73te3",
-      "texto": "Seu texto aqui",
+      "texto": "Só tentar\nas vezes nós\nsurpreendemos\ncom o resultado\nda nossa\ncapacidade",
       "inicio": 31.6,
       "fim": 36.17,
-      "x": 0.5,
-      "y": 0.4,
+      "x": 0.514,
+      "y": 0.452,
       "fonte": "moderna",
       "tamanho": 80,
       "cor": "#FFFFFF",
@@ -217,5 +217,5 @@
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-18 00:08",
-  "atualizado_em": "2026-12-18 00:19"
+  "atualizado_em": "2026-12-18 00:21"
 }
