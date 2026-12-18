@@ -135,11 +135,11 @@
     },
     {
       "id": "t7wec2",
-      "texto": "Seu texto aqui",
+      "texto": "A única coisa\nque possuímos\né a persistência",
       "inicio": 8.5,
       "fim": 11.5,
       "x": 0.5,
-      "y": 0.4,
+      "y": 0.434,
       "fonte": "negrito",
       "tamanho": 80,
       "cor": "#FFFFFF",
