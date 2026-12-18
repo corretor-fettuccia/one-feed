@@ -115,13 +115,13 @@
   "textos": [
     {
       "id": "tybghe",
-      "texto": "Háin foi sorte...",
+      "texto": "Haverá ocasiões\nque pareceu \nsorte",
       "inicio": 0,
       "fim": 4.48,
       "x": 0.521,
       "y": 0.444,
       "fonte": "negrito",
-      "tamanho": 80,
+      "tamanho": 84,
       "cor": "#FFFFFF",
       "fundo": "contorno",
       "cor_fundo": "#000000",
@@ -137,5 +137,5 @@
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-18 00:08",
-  "atualizado_em": "2026-12-18 00:13"
+  "atualizado_em": "2026-12-18 00:14"
 }
