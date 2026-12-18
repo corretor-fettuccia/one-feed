@@ -212,10 +212,30 @@
       "rot": 0,
       "opacidade": 1,
       "chaves": []
+    },
+    {
+      "id": "txvdnt",
+      "texto": "Seu texto aqui",
+      "inicio": 32.7,
+      "fim": 38.49,
+      "x": 0.5,
+      "y": 0.4,
+      "fonte": "negrito",
+      "tamanho": 80,
+      "cor": "#FFFFFF",
+      "fundo": "contorno",
+      "cor_fundo": "#000000",
+      "entrada": "aparecer",
+      "saida": "nenhuma",
+      "continuo": "nenhum",
+      "escala": 1,
+      "rot": 0,
+      "opacidade": 1,
+      "chaves": []
     }
   ],
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-18 00:08",
-  "atualizado_em": "2026-12-18 00:21"
+  "atualizado_em": "2026-12-18 00:22"
 }
