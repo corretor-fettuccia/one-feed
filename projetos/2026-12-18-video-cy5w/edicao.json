@@ -104,8 +104,8 @@
     {
       "id": "tybghe",
       "texto": "Háin foi sorte...",
-      "inicio": 2,
-      "fim": 5,
+      "inicio": 0,
+      "fim": 3,
       "x": 0.5,
       "y": 0.4,
       "fonte": "negrito",
