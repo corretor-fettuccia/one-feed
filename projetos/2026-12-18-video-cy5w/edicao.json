@@ -180,7 +180,7 @@
       "fim": 30.41,
       "x": 0.504,
       "y": 0.466,
-      "fonte": "classica",
+      "fonte": "moderna",
       "tamanho": 80,
       "cor": "#FFFFFF",
       "fundo": "contorno",
@@ -188,7 +188,7 @@
       "entrada": "aparecer",
       "saida": "nenhuma",
       "continuo": "nenhum",
-      "escala": 1,
+      "escala": 1.37,
       "rot": 0,
       "opacidade": 1,
       "chaves": []
