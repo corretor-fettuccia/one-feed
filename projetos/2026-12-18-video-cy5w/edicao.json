@@ -36,6 +36,39 @@
         "saturacao": 1
       },
       "volume": 100
+    },
+    {
+      "id": "cnb63i",
+      "arquivo": "cyu7hg.mp4",
+      "tipo": "video",
+      "nome": "2026-12-18-03:07:02.781402373 (cópia)",
+      "duracao": 40.517,
+      "inicio": 0,
+      "fim": 40.517,
+      "velocidade": 1,
+      "remover_silencios": false,
+      "mascara": {
+        "forma": "nenhuma",
+        "x": 0.08,
+        "y": 0.3,
+        "w": 0.84,
+        "h": 0.4,
+        "raio": 40,
+        "suave": 6
+      },
+      "ajuste": {
+        "modo": "preencher",
+        "zoom": 1,
+        "x": -0.004,
+        "y": -0.002,
+        "girar": 0,
+        "rot": 0,
+        "espelhar": false,
+        "brilho": 0,
+        "contraste": 1,
+        "saturacao": 1
+      },
+      "volume": 100
     }
   ],
   "audio": {
