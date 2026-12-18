@@ -158,7 +158,7 @@
       "texto": "Un cadínn de \nfé também",
       "inicio": 16.5,
       "fim": 23.3,
-      "x": 0.511,
+      "x": 0.493,
       "y": 0.482,
       "fonte": "moderna",
       "tamanho": 80,
@@ -168,7 +168,7 @@
       "entrada": "aparecer",
       "saida": "nenhuma",
       "continuo": "nenhum",
-      "escala": 1.452,
+      "escala": 1.486,
       "rot": 0,
       "opacidade": 1,
       "chaves": []
