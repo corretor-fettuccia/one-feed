@@ -116,8 +116,10 @@
   },
   "textos": [],
   "adesivos": [],
-  "estado": "montando",
+  "estado": "agendado",
   "criado_em": "2026-12-18 01:08",
   "atualizado_em": "2026-12-18 01:15",
-  "montagem_pedida_em": "2026-12-18T04:15:08.218Z"
+  "montagem_pedida_em": "2026-12-18T04:15:08.218Z",
+  "renderizado_em": "2026-12-18 01:16",
+  "duracao_final": 53.43
 }

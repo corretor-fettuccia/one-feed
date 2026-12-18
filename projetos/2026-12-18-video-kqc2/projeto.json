@@ -1,0 +1,31 @@
+{
+  "titulo": "BOOM!",
+  "legenda": "Sempre fico surpreso a capacidade de inovação.!\n\nTudo começou com uma simples ideia.",
+  "video": "2026-12-18-video-kqc2.mp4",
+  "capa": "2026-12-18-video-kqc2-capa.jpg",
+  "criado_em": "2026-12-18 01:16",
+  "editor": true,
+  "formato": "16:9",
+  "publicacoes": [
+    {
+      "rede": "instagram",
+      "quando": "2026-12-18 01:16",
+      "status": "agendado"
+    },
+    {
+      "rede": "facebook",
+      "quando": "2026-12-18 01:16",
+      "status": "agendado"
+    },
+    {
+      "rede": "youtube",
+      "quando": "2026-12-18 01:16",
+      "status": "agendado"
+    },
+    {
+      "rede": "linkedin",
+      "quando": "2026-12-18 01:16",
+      "status": "agendado"
+    }
+  ]
+}
