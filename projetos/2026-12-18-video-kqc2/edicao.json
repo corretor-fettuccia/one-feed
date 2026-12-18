@@ -80,7 +80,7 @@
   },
   "publicacao": {
     "titulo": "BOOM! ",
-    "legenda": "Sempre fico surpreso a capacidade de inovação.!\n\nTudo começou com uma simples ideia.",
+    "legenda": "Sempre fico surpreso a capacidade de inovação.!\n\nTudo começou com uma simples ideia.\n",
     "redes": {
       "instagram": {
         "ativa": true,
@@ -118,5 +118,5 @@
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-18 01:08",
-  "atualizado_em": "2026-12-18 01:14"
+  "atualizado_em": "2026-12-18 01:15"
 }
