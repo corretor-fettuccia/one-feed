@@ -33,7 +33,17 @@
         "espelhar": false,
         "brilho": 0,
         "contraste": 1,
-        "saturacao": 1
+        "saturacao": 1,
+        "chaves": [
+          {
+            "t": 0,
+            "zoom": 0.437,
+            "x": 0,
+            "y": 0,
+            "rot": 0,
+            "opacidade": 1
+          }
+        ]
       },
       "volume": 100
     }
