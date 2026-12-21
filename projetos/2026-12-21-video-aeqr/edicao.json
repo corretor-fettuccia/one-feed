@@ -137,7 +137,16 @@
       "escala": 1,
       "rot": 0,
       "opacidade": 1,
-      "chaves": []
+      "chaves": [
+        {
+          "t": 0.15,
+          "x": 0.517,
+          "y": 0.253,
+          "escala": 1,
+          "rot": 0,
+          "opacidade": 1
+        }
+      ]
     }
   ],
   "adesivos": [],
