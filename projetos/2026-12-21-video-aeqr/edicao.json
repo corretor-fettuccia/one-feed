@@ -192,8 +192,10 @@
     }
   ],
   "adesivos": [],
-  "estado": "montando",
+  "estado": "agendado",
   "criado_em": "2026-12-21 14:47",
   "atualizado_em": "2026-12-21 15:03",
-  "montagem_pedida_em": "2026-12-21T18:03:26.602Z"
+  "montagem_pedida_em": "2026-12-21T18:03:26.602Z",
+  "renderizado_em": "2026-12-21 15:04",
+  "duracao_final": 10.0
 }
