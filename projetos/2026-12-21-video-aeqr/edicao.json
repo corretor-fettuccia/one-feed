@@ -3,7 +3,41 @@
   "id": "2026-12-21-video-aeqr",
   "titulo": "Novo vídeo",
   "formato": "9:16",
-  "clipes": [],
+  "clipes": [
+    {
+      "id": "c48wj9",
+      "arquivo": "c48wj9.jpg",
+      "tipo": "foto",
+      "nome": "4c978f67-f753-45c3-8f12-bd33c8aa67d2",
+      "duracao": 3,
+      "inicio": 0,
+      "fim": 3,
+      "velocidade": 1,
+      "remover_silencios": false,
+      "mascara": {
+        "forma": "nenhuma",
+        "x": 0.08,
+        "y": 0.3,
+        "w": 0.84,
+        "h": 0.4,
+        "raio": 40,
+        "suave": 6
+      },
+      "ajuste": {
+        "modo": "preencher",
+        "zoom": 1,
+        "x": 0,
+        "y": 0,
+        "girar": 0,
+        "rot": 0,
+        "espelhar": false,
+        "brilho": 0,
+        "contraste": 1,
+        "saturacao": 1
+      },
+      "volume": 100
+    }
+  ],
   "audio": {
     "original": 100,
     "trilha": null,
