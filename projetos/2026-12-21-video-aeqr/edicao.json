@@ -74,7 +74,15 @@
   ],
   "audio": {
     "original": 100,
-    "trilha": null,
+    "trilha": {
+      "volume": 60,
+      "abaixar_na_fala": true,
+      "fonte": "envio",
+      "arquivo": "menatwork-down-under-ff6cbf7a-czt.mp3",
+      "titulo": "menatwork-down-under-ff6cbf7a",
+      "autor": "",
+      "licenca": ""
+    },
     "narracao": {
       "ativa": false,
       "fonte": "tts",
@@ -159,5 +167,5 @@
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-21 14:47",
-  "atualizado_em": "2026-12-21 14:50"
+  "atualizado_em": "2026-12-21 14:54"
 }
