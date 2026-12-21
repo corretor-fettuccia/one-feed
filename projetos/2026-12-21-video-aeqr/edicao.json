@@ -44,6 +44,14 @@
             "opacidade": 1
           },
           {
+            "t": 2.18,
+            "zoom": 0.437,
+            "x": 0,
+            "y": 0.003,
+            "rot": 0,
+            "opacidade": 1
+          },
+          {
             "t": 6.47,
             "zoom": 0.435,
             "x": 0,
@@ -151,5 +159,5 @@
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-21 14:47",
-  "atualizado_em": "2026-12-21 14:49"
+  "atualizado_em": "2026-12-21 14:50"
 }
