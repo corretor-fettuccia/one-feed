@@ -44,6 +44,14 @@
             "opacidade": 1
           },
           {
+            "t": 1.07,
+            "zoom": 0.426,
+            "x": 0,
+            "y": -0.002,
+            "rot": 0,
+            "opacidade": 1
+          },
+          {
             "t": 9.88,
             "zoom": 0.435,
             "x": 0,
@@ -161,8 +169,8 @@
       "texto": "O problema da festa da firma é \nescolher quem não vai beber \npara dirigir. \nAfinal, todos os funcionários sou eu!",
       "inicio": 0,
       "fim": 10.01,
-      "x": 0.526,
-      "y": 0.787,
+      "x": 0.523,
+      "y": 0.797,
       "fonte": "classica",
       "tamanho": 24,
       "cor": "#FFFFFF",
