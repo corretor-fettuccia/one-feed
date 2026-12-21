@@ -121,12 +121,12 @@
   "textos": [
     {
       "id": "tf9ahm",
-      "texto": "Seu texto aqui",
+      "texto": "Festa da firma",
       "inicio": 0,
       "fim": 10.01,
-      "x": 0.5,
-      "y": 0.4,
-      "fonte": "negrito",
+      "x": 0.473,
+      "y": 0.255,
+      "fonte": "impacto",
       "tamanho": 80,
       "cor": "#FFFFFF",
       "fundo": "contorno",
