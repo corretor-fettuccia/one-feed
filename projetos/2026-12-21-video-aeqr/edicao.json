@@ -36,6 +36,14 @@
         "saturacao": 1,
         "chaves": [
           {
+            "t": 0.78,
+            "zoom": 0.435,
+            "x": 0,
+            "y": 0,
+            "rot": 0,
+            "opacidade": 1
+          },
+          {
             "t": 9.88,
             "zoom": 0.435,
             "x": 0,
@@ -152,5 +160,5 @@
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-21 14:47",
-  "atualizado_em": "2026-12-21 14:58"
+  "atualizado_em": "2026-12-21 14:59"
 }
