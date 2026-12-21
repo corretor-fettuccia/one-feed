@@ -25,7 +25,7 @@
       },
       "ajuste": {
         "modo": "preencher",
-        "zoom": 0.34,
+        "zoom": 0.437,
         "x": 0,
         "y": 0,
         "girar": 0,
@@ -104,5 +104,5 @@
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-21 14:47",
-  "atualizado_em": "2026-12-21 14:47"
+  "atualizado_em": "2026-12-21 14:48"
 }
