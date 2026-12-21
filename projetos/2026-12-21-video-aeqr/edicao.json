@@ -155,10 +155,30 @@
           "opacidade": 1
         }
       ]
+    },
+    {
+      "id": "twb7wg",
+      "texto": "Seu texto aqui",
+      "inicio": 0,
+      "fim": 10.03,
+      "x": 0.5,
+      "y": 0.4,
+      "fonte": "negrito",
+      "tamanho": 80,
+      "cor": "#FFFFFF",
+      "fundo": "contorno",
+      "cor_fundo": "#000000",
+      "entrada": "aparecer",
+      "saida": "nenhuma",
+      "continuo": "nenhum",
+      "escala": 1,
+      "rot": 0,
+      "opacidade": 1,
+      "chaves": []
     }
   ],
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-21 14:47",
-  "atualizado_em": "2026-12-21 14:59"
+  "atualizado_em": "2026-12-21 15:00"
 }
