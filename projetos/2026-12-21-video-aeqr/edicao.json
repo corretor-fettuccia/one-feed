@@ -91,7 +91,13 @@
     "posicao": "embaixo",
     "palavras_por_vez": 3,
     "tamanho": 100,
-    "correcoes": {}
+    "correcoes": {},
+    "animacao": {
+      "entrada": "nenhuma",
+      "saida": "nenhuma",
+      "destaque": "cor",
+      "duracao": 0.25
+    }
   },
   "capa": {
     "tempo": 0.5,
@@ -186,7 +192,8 @@
     }
   ],
   "adesivos": [],
-  "estado": "rascunho",
+  "estado": "montando",
   "criado_em": "2026-12-21 14:47",
-  "atualizado_em": "2026-12-21 15:03"
+  "atualizado_em": "2026-12-21 15:03",
+  "montagem_pedida_em": "2026-12-21T18:03:26.602Z"
 }
