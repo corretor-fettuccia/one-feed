@@ -105,19 +105,19 @@
       "instagram": {
         "ativa": true,
         "quando": "",
-        "agora": false,
+        "agora": true,
         "legenda": ""
       },
       "facebook": {
         "ativa": true,
         "quando": "",
-        "agora": false,
+        "agora": true,
         "legenda": ""
       },
       "youtube": {
         "ativa": true,
         "quando": "",
-        "agora": false,
+        "agora": true,
         "legenda": ""
       },
       "tiktok": {
@@ -129,7 +129,7 @@
       "linkedin": {
         "ativa": true,
         "quando": "",
-        "agora": false,
+        "agora": true,
         "legenda": ""
       }
     }
@@ -188,5 +188,5 @@
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-21 14:47",
-  "atualizado_em": "2026-12-21 15:02"
+  "atualizado_em": "2026-12-21 15:03"
 }
