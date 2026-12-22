@@ -141,7 +141,8 @@
     }
   ],
   "adesivos": [],
-  "estado": "rascunho",
+  "estado": "montando",
   "criado_em": "2026-12-22 16:55",
-  "atualizado_em": "2026-12-22 17:08"
+  "atualizado_em": "2026-12-22 17:09",
+  "montagem_pedida_em": "2026-12-22T20:09:00.028Z"
 }
