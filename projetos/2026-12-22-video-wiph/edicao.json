@@ -40,7 +40,19 @@
   ],
   "audio": {
     "original": 100,
-    "trilha": null,
+    "trilha": {
+      "volume": 60,
+      "abaixar_na_fala": true,
+      "fonte": "openverse",
+      "id": "ea4ef155-35a9-46bb-b136-4e4f8f2223d9",
+      "url": "https://prod-1.storage.jamendo.com/?trackid=1540859&format=mp32",
+      "titulo": "Lucky Acoustic",
+      "autor": "Jesse Keller",
+      "licenca": "by",
+      "licenca_versao": "3.0",
+      "licenca_url": "https://creativecommons.org/licenses/by/3.0/",
+      "pagina": "https://www.jamendo.com/track/1540859"
+    },
     "narracao": {
       "ativa": false,
       "fonte": "tts",
