@@ -103,11 +103,11 @@
   "textos": [
     {
       "id": "tcft2a",
-      "texto": "Seu texto aqui",
+      "texto": "v",
       "inicio": 0,
-      "fim": 3.55,
-      "x": 0.5,
-      "y": 0.4,
+      "fim": 45.37,
+      "x": 0.23,
+      "y": 0.086,
       "fonte": "negrito",
       "tamanho": 80,
       "cor": "#FFFFFF",
@@ -116,7 +116,7 @@
       "entrada": "aparecer",
       "saida": "nenhuma",
       "continuo": "nenhum",
-      "escala": 1,
+      "escala": 0.518,
       "rot": 0,
       "opacidade": 1,
       "chaves": []
