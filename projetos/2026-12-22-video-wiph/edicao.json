@@ -103,7 +103,7 @@
   "textos": [
     {
       "id": "tcft2a",
-      "texto": "v",
+      "texto": "Versão alpha 7.3",
       "inicio": 0,
       "fim": 45.37,
       "x": 0.23,
@@ -125,5 +125,5 @@
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-22 16:55",
-  "atualizado_em": "2026-12-22 16:56"
+  "atualizado_em": "2026-12-22 16:57"
 }
