@@ -25,9 +25,9 @@
       },
       "ajuste": {
         "modo": "caber",
-        "zoom": 1,
-        "x": 0.053,
-        "y": 0.175,
+        "zoom": 1.444,
+        "x": 0.024,
+        "y": -0.016,
         "girar": 0,
         "rot": 0,
         "espelhar": false,
