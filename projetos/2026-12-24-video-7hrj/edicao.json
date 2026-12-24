@@ -24,7 +24,7 @@
         "suave": 6
       },
       "ajuste": {
-        "modo": "preencher",
+        "modo": "caber",
         "zoom": 1,
         "x": 0.053,
         "y": 0.175,
@@ -125,5 +125,5 @@
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-24 10:49",
-  "atualizado_em": "2026-12-24 10:51"
+  "atualizado_em": "2026-12-24 10:52"
 }
