@@ -12,7 +12,8 @@ Abra **https://corretor-fettuccia.github.io/one-feed/editor/**. São três etapa
    aplique máscaras, escolha uma música grátis (Openverse, licença livre para uso comercial) ou envie a sua,
    ponha narração (voz sintética ou a sua gravada) e escolha a capa.
    Também dá para pôr **textos** (fontes, cores, contorno/caixa/sombra, efeitos de entrada, saída e contínuos,
-   como máquina de escrever, deslizar, pop, pulsar e balançar) e **GIFs/adesivos** por cima do vídeo, e criar
+   como máquina de escrever, deslizar, pop, pulsar e balançar) e **GIFs/adesivos** por cima do vídeo, **sobrepor
+   vídeos e fotos** (faixa Sobrepor, com tamanho, posição, máscara e volume próprios) e criar
    **animações com pontos (keyframes)**: marque pontos no tempo e o clipe, o texto ou o GIF se move, cresce,
    gira ou some entre eles. As contas ficam em `onefeed/animacao.py` e `pagina/editor/edicao.js`
    (`tests/test_animacao.py` confere que dão o mesmo resultado); `onefeed/camadas.py` desenha textos e GIFs.

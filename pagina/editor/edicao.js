@@ -81,6 +81,17 @@
     return saida;
   }
 
+  /* Vídeos e fotos por cima (faixa Sobrepor). Cada um começa em "entra" (tempo do vídeo final); a ordem da
+     lista é a ordem das camadas (o último fica na frente). Não mudam a duração do vídeo. */
+  function segmentosSobrepostos(edicao) {
+    return (edicao.sobrepostos || []).map((c) => {
+      const [ini, fim] = faixaDoClipe(c);
+      const vel = c.tipo === "foto" ? 1 : Math.min(2, Math.max(0.5, num(c.velocidade, 1)));
+      const entra = Math.max(0, num(c.entra, 0));
+      return { clipe: c, ini, fim, vel, saida_ini: r3(entra), saida_fim: r3(entra + (fim - ini) / vel) };
+    });
+  }
+
   function duracaoTotal(edicao, transcricao) {
     const s = segmentos(edicao, transcricao);
     return s.length ? s[s.length - 1].saida_fim : 0;
@@ -315,7 +326,7 @@
     return null;
   }
 
-  const api = { FORMATOS, ESTILOS, POSICOES, FONTES_TEXTO, FOTO_PADRAO, tamanho, faixaDoClipe, trechosDeFala, segmentos,
+  const api = { FORMATOS, ESTILOS, POSICOES, FONTES_TEXTO, FOTO_PADRAO, tamanho, faixaDoClipe, trechosDeFala, segmentos, segmentosSobrepostos,
     duracaoTotal, palavrasNoVideo, fontesDeAudio, blocosDeLegenda, ondeEsta,
     PROPS_CAMADA, PROPS_CLIPE, valorChave, efeitos, estadoCamada, ajusteNoTempo, estadoLegenda,
     caixaNoTempo, pontosEstrela, pontosCoracao, pontosLosango, chaveVerde };

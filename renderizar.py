@@ -127,6 +127,9 @@ def main(args):
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         arquivos = transcrever.juntar_clipes(projeto, edicao, tmp)
+        for c in edicao.get("sobrepostos") or []:   # vídeos e fotos por cima
+            if c["arquivo"] not in arquivos:
+                arquivos[c["arquivo"]] = envios.do_projeto(projeto, c["arquivo"], tmp / c["arquivo"])
         transcricao = ler(pasta / "transcricao.json", {})
         trilha_cfg = (edicao.get("audio") or {}).get("trilha")
         trilha = baixar_trilha(projeto, trilha_cfg, tmp)

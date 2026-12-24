@@ -22,6 +22,11 @@ EDICAO = {
         {"id": "f1", "arquivo": "f1.jpg", "tipo": "foto", "duracao": 2.5},
         {"id": "c3", "arquivo": "c1.mp4", "tipo": "video", "duracao": 8, "inicio": 5, "fim": 4},
     ],
+    "sobrepostos": [
+        {"id": "s1", "arquivo": "c2.mp4", "tipo": "video", "duracao": 6, "inicio": 1, "fim": 5, "velocidade": 1.5, "entra": 2.25},
+        {"id": "s2", "arquivo": "f1.jpg", "tipo": "foto", "duracao": 2, "entra": -1},
+        {"id": "s3", "arquivo": "c1.mp4", "tipo": "video", "duracao": 8, "inicio": 0, "fim": 8},
+    ],
     "legendas": {"ativa": True, "palavras_por_vez": 3, "correcoes": {"c1:1": "pessoal!", "c1:3": "", "__trilha:1": "Feliz"}},
     "audio": {"trilha": {"fonte": "envio", "arquivo": "m.mp3", "legendar": True}},
 }
@@ -42,6 +47,8 @@ def resumo_py():
     segs = ed.segmentos(EDICAO, TRANSCRICAO)
     palavras = ed.palavras_no_video(EDICAO, TRANSCRICAO)
     return {
+        "sobre": [[s["clipe"]["id"], s["ini"], s["fim"], s["vel"], s["saida_ini"], s["saida_fim"]]
+                  for s in ed.segmentos_sobrepostos(EDICAO)],
         "segs": [[s["clipe"]["id"], s["ini"], s["fim"], s["vel"], s["saida_ini"], s["saida_fim"]] for s in segs],
         "palavras": [[w["t"], w["i"], w["f"], w["chave"]] for w in palavras],
         "blocos": [[b["i"], b["f"], [w["t"] for w in b["palavras"]]] for b in ed.blocos_de_legenda(palavras, 3)],
@@ -55,6 +62,7 @@ const E = require({json.dumps(str(JS))});
 const ED = {json.dumps(EDICAO)}, TR = {json.dumps(TRANSCRICAO)};
 const segs = E.segmentos(ED, TR), pal = E.palavrasNoVideo(ED, TR);
 console.log(JSON.stringify({{
+  sobre: E.segmentosSobrepostos(ED).map(s => [s.clipe.id, s.ini, s.fim, s.vel, s.saida_ini, s.saida_fim]),
   segs: segs.map(s => [s.clipe.id, s.ini, s.fim, s.vel, s.saida_ini, s.saida_fim]),
   palavras: pal.map(w => [w.t, w.i, w.f, w.chave]),
   blocos: E.blocosDeLegenda(pal, 3).map(b => [b.i, b.f, b.palavras.map(w => w.t)]),
@@ -73,6 +81,13 @@ class Linha(unittest.TestCase):
         self.assertEqual(segs[2]["vel"], 2.0)
         self.assertAlmostEqual(segs[2]["saida_fim"] - segs[2]["saida_ini"], 3.0, places=2)
         self.assertAlmostEqual(segs[4]["fim"] - segs[4]["ini"], 0.1, places=3)
+
+    def test_sobrepostos(self):
+        segs = ed.segmentos_sobrepostos(EDICAO)
+        self.assertEqual([(s["saida_ini"], s["saida_fim"]) for s in segs], [(2.25, 4.917), (0.0, 2.0), (0.0, 8.0)])
+        # não mudam a duração do vídeo
+        self.assertEqual(ed.duracao_total(EDICAO, TRANSCRICAO),
+                         ed.duracao_total(dict(EDICAO, sobrepostos=[]), TRANSCRICAO))
 
     def test_correcoes(self):
         palavras = [w["t"] for w in ed.palavras_no_video(EDICAO, TRANSCRICAO)]

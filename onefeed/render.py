@@ -429,6 +429,222 @@ def _colar_np(destino, img, x, y):
         destino[dst] = img[src]
 
 
+# ---------- vídeos e fotos por cima (faixa Sobrepor) ----------
+
+class _Sobreposto:
+    """Um vídeo ou foto por cima. A máscara e o recorte são feitos na própria imagem, que depois é posta na
+    tela com o tamanho, a posição, o giro e a opacidade do momento (igual a desenharSobreposto em app.js)."""
+
+    def __init__(self, seg, origem, largura, altura, total):
+        global _segmentador
+        self.seg, self.W, self.H = seg, largura, altura
+        clipe = self.clipe = seg["clipe"]
+        self.foto = clipe.get("tipo") == "foto"
+        bruto = clipe.get("ajuste") or {}
+        self.ajuste = dict(ajuste_do_clipe(clipe), **{k: bruto[k] for k in ("zoom", "x", "y") if bruto.get(k) is not None})
+        self.ajuste["chaves"] = bruto.get("chaves") or []
+        self.k0 = math.ceil(seg["saida_ini"] * FPS - 1e-6)
+        self.k1 = min(math.ceil(min(seg["saida_fim"], total) * FPS - 1e-6), round(total * FPS))
+        w0, h0 = _dimensoes(origem)
+        if self.ajuste["girar"] in (90, 270):
+            w0, h0 = h0, w0
+        self.base = (min if self.ajuste["modo"] == "caber" else max)(largura / w0, altura / h0) * w0  # largura com zoom 1
+        zooms = [float(self.ajuste["zoom"])] + [float(c["zoom"]) for c in self.ajuste["chaves"] if c.get("zoom") is not None]
+        reducao = min(1.0, self.base * max(0.05, max(zooms)) / w0)   # só o tamanho que vai aparecer
+        self.sw, self.sh = max(2, round(w0 * reducao / 2) * 2), max(2, round(h0 * reducao / 2) * 2)
+        mascara = clipe.get("mascara") or {}
+        self.mascara = dict(mascara)
+        self.forma = mascara.get("forma") or "nenhuma"
+        if self.forma == "pessoa":
+            self.forma = "nenhuma"
+        self.recorte = clipe.get("recorte") or {}
+        self.modo_rec = self.recorte.get("modo") or "nenhum"
+        if self.modo_rec == "inteligente" and _segmentador is None:
+            _segmentador = mascaras.Segmentador()
+        self.fonte = None
+        if self.forma == "texto":
+            _nome, arq = legendas.FONTES_TEXTO.get(mascara.get("fonte") or "impacto", legendas.FONTES_TEXTO["impacto"])
+            cand = legendas.PASTA_FONTES / arq
+            self.fonte = cand if cand.exists() else next(iter(sorted(legendas.PASTA_FONTES.glob("*.ttf"))), None)
+        self.cache_forma = {}
+        self.leitor = self.ultimo = self.pronto = None
+        self.origem = origem
+
+    def abrir(self):
+        dur = self.seg["saida_fim"] - self.seg["saida_ini"]
+        if self.foto:
+            entradas, filtro = ["-i", str(self.origem)], []
+        else:
+            entradas = ["-i", str(self.origem)]
+            filtro = [f"trim=start={self.seg['ini']:.3f}:end={self.seg['fim']:.3f}",
+                      f"setpts=(PTS-STARTPTS)/{self.seg['vel']:.4f}", f"fps={FPS}"]
+        filtro += _orientar(self.ajuste) + [f"scale={self.sw}:{self.sh}", "format=bgra" if self.foto else "format=bgr24"]
+        self.canais = 4 if self.foto else 3   # PNG com fundo transparente continua transparente
+        self.leitor = subprocess.Popen(["ffmpeg", "-v", "error", *entradas, "-vf", ",".join(filtro),
+                                        "-frames:v", "1" if self.foto else str(max(1, math.ceil(dur * FPS) + 1)),
+                                        "-f", "rawvideo", "-pix_fmt", "bgra" if self.foto else "bgr24", "-"],
+                                       stdout=subprocess.PIPE)
+
+    def fechar(self):
+        if self.leitor:
+            self.leitor.stdout.close()
+            self.leitor.wait()
+            self.leitor = None
+
+    def _alfa_da_forma(self, np, local):
+        """(alfa da máscara, moldura ou None), do tamanho da imagem."""
+        cx = mascaras.caixa_no_tempo(self.mascara, local)
+        x, y = round(cx["x"] * self.sw), round(cx["y"] * self.sh)
+        w = max(2, round(min(2.5, max(0.02, cx["w"])) * self.sw))
+        h = max(2, round(min(2.5, max(0.02, cx["h"])) * self.sh))
+        chave = (x, y, w, h)
+        if chave not in self.cache_forma:
+            escala = min(self.sw, self.sh) / 1080
+            m = dict(self.mascara, forma=self.forma, suave=round(float(self.mascara.get("suave") or 0) * escala),
+                     raio=round(float(self.mascara.get("raio") or 0) * escala))
+            alfa = np.zeros((self.sh, self.sw), np.uint8)
+            _colar_np(alfa, np.asarray(mascaras.desenhar_forma(m, w, h, self.fonte)), x, y)
+            inverter = bool(self.mascara.get("inverter"))
+            borda = None
+            if inverter:
+                alfa = 255 - alfa
+            elif self.forma == "moldura":
+                img = Image.new("L", (w, h), 0)
+                ImageDraw.Draw(img).rounded_rectangle([0, 0, w - 1, h - 1], radius=min(m["raio"], w // 2, h // 2),
+                                                      outline=255, width=max(1, round(min(w, h) * 0.02)))
+                borda = np.zeros((self.sh, self.sw), np.uint8)
+                _colar_np(borda, np.asarray(img), x, y)
+            if len(self.cache_forma) > 8:
+                self.cache_forma.clear()
+            self.cache_forma[chave] = (alfa, borda)
+        return self.cache_forma[chave]
+
+    def _imagem(self, np, cv2, local):
+        """Imagem do momento já recortada: (cores multiplicadas pelo alfa, alfa), em uint8."""
+        novo = False
+        if self.ultimo is None or not self.foto:
+            tam = self.sw * self.sh * self.canais
+            dados = self.leitor.stdout.read(tam)
+            if len(dados) == tam:
+                self.ultimo, novo = np.frombuffer(dados, np.uint8).reshape(self.sh, self.sw, self.canais), True
+        if self.ultimo is None:
+            return None
+        if self.pronto is not None and not novo and not self.mascara.get("chaves"):
+            return self.pronto
+        cor = self.ultimo[..., :3].copy() if self.canais == 4 else self.ultimo
+        alfa = self.ultimo[..., 3].copy() if self.canais == 4 else np.full((self.sh, self.sw), 255, np.uint8)
+        if self.modo_rec == "verde":
+            av, cor_f = mascaras.alfa_verde(np, cor, self.recorte)
+            cor = np.clip(cor_f, 0, 255).astype(np.uint8)
+            alfa = cv2.multiply(alfa, (av * 255).astype(np.uint8), scale=1 / 255)
+        elif self.modo_rec == "inteligente":
+            alfa = cv2.multiply(alfa, (_segmentador.alfa(np, cv2, cor) * 255).astype(np.uint8), scale=1 / 255)
+        if self.forma != "nenhuma":
+            af, borda = self._alfa_da_forma(np, local)
+            alfa = cv2.multiply(alfa, af, scale=1 / 255)
+            if borda is not None:
+                cor = cv2.add(cv2.multiply(cor, cv2.merge([255 - borda] * 3), scale=1 / 255), cv2.merge([borda] * 3))
+                alfa = cv2.max(alfa, borda)
+        self.pronto = (cv2.multiply(cor, cv2.merge([alfa] * 3), scale=1 / 255), alfa)
+        return self.pronto
+
+    def desenhar(self, np, cv2, quadro, k):
+        if not self.k0 <= k < self.k1:
+            return
+        if self.leitor is None:
+            self.abrir()
+        local = k / FPS - self.seg["saida_ini"]
+        img = self._imagem(np, cv2, local)
+        if img is None:
+            return
+        a = an.ajuste_no_tempo(self.ajuste, local)
+        op = max(0.0, min(1.0, float(a["opacidade"])))
+        if op > 0.003:
+            esc = self.base * max(0.05, a["zoom"]) / self.sw
+            ang = math.radians(a["rot"])
+            c, s = math.cos(ang) * esc, math.sin(ang) * esc
+            cx, cy = self.W / 2 + a["x"] * self.W, self.H / 2 + a["y"] * self.H
+            # só a parte da tela que a imagem ocupa
+            mw = (abs(c) * self.sw + abs(s) * self.sh) / 2 + 2
+            mh = (abs(s) * self.sw + abs(c) * self.sh) / 2 + 2
+            x0, y0 = max(0, math.floor(cx - mw)), max(0, math.floor(cy - mh))
+            x1, y1 = min(self.W, math.ceil(cx + mw)), min(self.H, math.ceil(cy + mh))
+            if x1 > x0 and y1 > y0:
+                # o centro do pixel fica em +0,5, como no canvas do navegador
+                M = np.array([[c, -s, cx - x0 - 0.5 - (c * (self.sw - 1) - s * (self.sh - 1)) / 2],
+                              [s, c, cy - y0 - 0.5 - (s * (self.sw - 1) + c * (self.sh - 1)) / 2]], np.float64)
+                cor = cv2.warpAffine(img[0], M, (x1 - x0, y1 - y0), flags=cv2.INTER_LINEAR)
+                alfa = cv2.warpAffine(img[1], M, (x1 - x0, y1 - y0), flags=cv2.INTER_LINEAR)
+                if op < 0.999:
+                    cor, alfa = cv2.convertScaleAbs(cor, alpha=op), cv2.convertScaleAbs(alfa, alpha=op)
+                area = quadro[y0:y1, x0:x1]
+                area[:] = cv2.add(cor, cv2.multiply(area, cv2.merge([255 - alfa] * 3), scale=1 / 255))
+        if k + 1 >= self.k1:
+            self.fechar()
+
+
+def renderizar_sobrepostos(edicao_dados, arquivos, base, pasta, largura, altura, total, volume_original):
+    """Põe os vídeos e fotos da faixa Sobrepor em cima do vídeo já emendado e mistura o som deles.
+    Devolve o vídeo novo, ou o mesmo se não houver nada por cima."""
+    segs = [s for s in ed.segmentos_sobrepostos(edicao_dados) if s["saida_ini"] < total]
+    if not segs:
+        return base
+    import cv2
+    import numpy as np
+
+    camadas_v = [_Sobreposto(s, arquivos[s["clipe"]["arquivo"]], largura, altura, total) for s in segs]
+    entradas, filtros, sons = [], [], ["[1:a]"]
+    for s in segs:
+        origem = arquivos[s["clipe"]["arquivo"]]
+        vol = max(0.0, float(volume_original)) / 100 * max(0.0, float(s["clipe"].get("volume", 100))) / 100
+        if s["clipe"].get("tipo") == "foto" or vol <= 0 or not tem_audio(origem):
+            continue
+        n = len(sons)
+        entradas += ["-i", str(origem)]
+        filtros.append(f"[{n + 1}:a]atrim=start={s['ini']:.3f}:end={s['fim']:.3f},asetpts=PTS-STARTPTS{_atempo(s['vel'])},"
+                       f"aresample=48000,aformat=channel_layouts=stereo,volume={vol:.3f},"
+                       f"adelay={round(s['saida_ini'] * 1000)}:all=1[s{n}]")
+        sons.append(f"[s{n}]")
+    audio = "1:a"
+    if filtros:
+        filtros.append(f"{''.join(sons)}amix=inputs={len(sons)}:duration=first:normalize=0[som]")
+        audio = "[som]"
+    saida = pasta / "sobreposto.mp4"
+    tam = largura * altura * 3
+    leitor = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(base), "-vf", f"fps={FPS},format=bgr24",
+                               "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
+    escritor = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24",
+                                 "-s", f"{largura}x{altura}", "-r", str(FPS), "-i", "-", "-i", str(base), *entradas,
+                                 *(["-filter_complex", ";".join(filtros)] if filtros else []),
+                                 "-map", "0:v", "-map", audio, "-t", f"{total:.3f}",
+                                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p",
+                                 "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(saida)],
+                                stdin=subprocess.PIPE)
+    k = 0
+    try:
+        while True:
+            dados = leitor.stdout.read(tam)
+            if len(dados) < tam:
+                break
+            if any(c.k0 <= k < c.k1 for c in camadas_v):
+                quadro = np.frombuffer(bytearray(dados), np.uint8).reshape(altura, largura, 3)
+                for c in camadas_v:
+                    c.desenhar(np, cv2, quadro, k)
+                dados = quadro.tobytes()
+            escritor.stdin.write(dados)
+            k += 1
+    finally:
+        for c in camadas_v:
+            c.fechar()
+        leitor.stdout.close()
+        leitor.wait()
+        escritor.stdin.close()
+        escritor.wait()
+    if escritor.returncode != 0 or not k:
+        raise RuntimeError("não consegui montar os vídeos por cima")
+    return saida
+
+
 # ---------- narração ----------
 
 async def _narrar(texto, voz, destino):
@@ -532,6 +748,8 @@ def renderizar(edicao_dados, transcricao, arquivos, trilha, pasta, destino, capa
     emendado = pasta / "emendado.mp4"
     rodar(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lista, "-c", "copy", emendado])
     duracao = segs[-1]["saida_fim"]
+    emendado = renderizar_sobrepostos(edicao_dados, arquivos, emendado, pasta, largura, altura, duracao,
+                                      audio_cfg.get("original", 100))
 
     # narração
     narr = audio_cfg.get("narracao") or {}

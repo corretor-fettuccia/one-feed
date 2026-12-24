@@ -13,6 +13,8 @@ Formato resumido:
               "duracao": 12.3, "inicio": 0, "fim": 12.3, "velocidade": 1,
               "remover_silencios": false,
               "mascara": {"forma": "cartao", "x": .08, "y": .3, "w": .84, "h": .4, "raio": 40, "suave": 6}}],
+  "sobrepostos": [{"id": "c9", "entra": 4.5, "...": "os mesmos campos de um clipe"}],
+                                           # vídeos e fotos por cima; o último da lista fica na frente
   "audio": {"original": 100,
             "trilha": {"fonte": "openverse", "url": "...", "titulo": "...", "autor": "...",
                        "licenca": "by", "licenca_versao": "4.0", "volume": 60, "abaixar_na_fala": true},
@@ -90,6 +92,19 @@ def segmentos(edicao, transcricao=None):
             saida.append({"clipe": clipe, "ini": a, "fim": b, "vel": vel,
                           "saida_ini": round(t, 3), "saida_fim": round(t + dur, 3)})
             t += dur
+    return saida
+
+
+def segmentos_sobrepostos(edicao):
+    """Vídeos e fotos por cima (faixa Sobrepor). Cada um começa em "entra" (tempo do vídeo final); a ordem
+    da lista é a ordem das camadas (o último fica na frente). Não mudam a duração do vídeo."""
+    saida = []
+    for clipe in edicao.get("sobrepostos") or []:
+        ini, fim = faixa_do_clipe(clipe)
+        vel = 1.0 if clipe.get("tipo") == "foto" else min(2.0, max(0.5, _num(clipe.get("velocidade"), 1.0)))
+        entra = max(0.0, _num(clipe.get("entra"), 0.0))
+        saida.append({"clipe": clipe, "ini": ini, "fim": fim, "vel": vel,
+                      "saida_ini": round(entra, 3), "saida_fim": round(entra + (fim - ini) / vel, 3)})
     return saida
 
 
