@@ -36,39 +36,6 @@
         "saturacao": 1
       },
       "volume": 100
-    },
-    {
-      "id": "c3qsb7",
-      "arquivo": "c3qsb7.mp4",
-      "tipo": "video",
-      "nome": "espera-2027-16x9",
-      "duracao": 17,
-      "inicio": 0,
-      "fim": 17,
-      "velocidade": 1,
-      "remover_silencios": false,
-      "mascara": {
-        "forma": "nenhuma",
-        "x": 0.08,
-        "y": 0.3,
-        "w": 0.84,
-        "h": 0.4,
-        "raio": 40,
-        "suave": 6
-      },
-      "ajuste": {
-        "modo": "preencher",
-        "zoom": 1,
-        "x": 0,
-        "y": 0,
-        "girar": 0,
-        "rot": 0,
-        "espelhar": false,
-        "brilho": 0,
-        "contraste": 1,
-        "saturacao": 1
-      },
-      "volume": 100
     }
   ],
   "audio": {
@@ -159,5 +126,42 @@
   "estado": "rascunho",
   "criado_em": "2026-12-24 10:49",
   "atualizado_em": "2026-12-24 13:41",
-  "sobrepostos": []
+  "sobrepostos": [
+    {
+      "id": "c3qsb7",
+      "arquivo": "c3qsb7.mp4",
+      "tipo": "video",
+      "nome": "espera-2027-16x9",
+      "duracao": 17,
+      "inicio": 0,
+      "fim": 17,
+      "velocidade": 1,
+      "remover_silencios": false,
+      "mascara": {
+        "forma": "nenhuma",
+        "x": 0.08,
+        "y": 0.3,
+        "w": 0.84,
+        "h": 0.4,
+        "raio": 40,
+        "suave": 6
+      },
+      "ajuste": {
+        "modo": "caber",
+        "zoom": 0.6,
+        "x": 0,
+        "y": 0,
+        "girar": 0,
+        "rot": 0,
+        "espelhar": false,
+        "brilho": 0,
+        "contraste": 1,
+        "saturacao": 1,
+        "opacidade": 1,
+        "chaves": []
+      },
+      "volume": 100,
+      "entra": 0
+    }
+  ]
 }
