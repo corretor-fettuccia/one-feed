@@ -26,8 +26,8 @@
       "ajuste": {
         "modo": "caber",
         "zoom": 1.569,
-        "x": 0.024,
-        "y": -0.016,
+        "x": -0.007,
+        "y": 0.005,
         "girar": 0,
         "rot": 0,
         "espelhar": false,
@@ -103,11 +103,11 @@
   "textos": [
     {
       "id": "ti9xed",
-      "texto": "Esperando o preço \ndos imóveis baixarem em 2027",
+      "texto": "Esperando o preço \ndos imóveis \nbaixarem em 2027",
       "inicio": 0,
       "fim": 6.67,
-      "x": 0.463,
-      "y": 0.49,
+      "x": 0.516,
+      "y": 0.485,
       "fonte": "negrito",
       "tamanho": 80,
       "cor": "#FFFFFF",
@@ -116,7 +116,7 @@
       "entrada": "aparecer",
       "saida": "nenhuma",
       "continuo": "nenhum",
-      "escala": 0.761,
+      "escala": 0.864,
       "rot": 0,
       "opacidade": 1,
       "chaves": []
