@@ -119,7 +119,7 @@
       "cor": "#FFFFFF",
       "fundo": "contorno",
       "cor_fundo": "#000000",
-      "entrada": "aparecer",
+      "entrada": "descer",
       "saida": "nenhuma",
       "continuo": "nenhum",
       "escala": 0.427,
