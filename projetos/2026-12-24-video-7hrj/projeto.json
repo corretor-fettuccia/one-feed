@@ -10,22 +10,30 @@
     {
       "rede": "instagram",
       "quando": "2026-12-24 13:58",
-      "status": "agendado"
+      "status": "publicado",
+      "id": "18065982266802323",
+      "publicado_em": "2026-12-24 14:00"
     },
     {
       "rede": "facebook",
       "quando": "2026-12-24 13:58",
-      "status": "agendado"
+      "status": "publicado",
+      "id": "1028686326964341",
+      "publicado_em": "2026-12-24 14:00"
     },
     {
       "rede": "youtube",
       "quando": "2026-12-24 13:58",
-      "status": "agendado"
+      "status": "publicado",
+      "id": "xl4MxMTPzjs",
+      "publicado_em": "2026-12-24 14:01"
     },
     {
       "rede": "linkedin",
       "quando": "2026-12-24 13:58",
-      "status": "agendado"
+      "status": "publicado",
+      "id": "urn:li:ugcPost:7541910884655214593",
+      "publicado_em": "2026-12-24 14:01"
     }
   ]
 }
