@@ -104,7 +104,7 @@
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-24 10:49",
-  "atualizado_em": "2026-12-24 13:45",
+  "atualizado_em": "2026-12-24 13:46",
   "sobrepostos": [
     {
       "id": "c3qsb7",
@@ -149,8 +149,8 @@
           {
             "t": 12.1,
             "zoom": 0.919,
-            "x": 0,
-            "y": 0.183,
+            "x": 0.004,
+            "y": -0.029,
             "rot": 0,
             "opacidade": 1
           }
