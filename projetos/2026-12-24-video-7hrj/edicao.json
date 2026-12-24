@@ -125,7 +125,7 @@
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-24 10:49",
-  "atualizado_em": "2026-12-24 13:40",
+  "atualizado_em": "2026-12-24 13:41",
   "sobrepostos": [
     {
       "id": "cref9x",
@@ -161,7 +161,7 @@
         "chaves": []
       },
       "volume": 100,
-      "entra": 15.84
+      "entra": 0
     }
   ]
 }
