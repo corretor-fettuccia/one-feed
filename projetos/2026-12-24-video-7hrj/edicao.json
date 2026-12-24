@@ -57,7 +57,13 @@
     "posicao": "embaixo",
     "palavras_por_vez": 3,
     "tamanho": 100,
-    "correcoes": {}
+    "correcoes": {},
+    "animacao": {
+      "entrada": "nenhuma",
+      "saida": "nenhuma",
+      "destaque": "cor",
+      "duracao": 0.25
+    }
   },
   "capa": {
     "tempo": 8.7,
@@ -71,19 +77,19 @@
       "instagram": {
         "ativa": true,
         "quando": "",
-        "agora": false,
+        "agora": true,
         "legenda": ""
       },
       "facebook": {
         "ativa": true,
         "quando": "",
-        "agora": false,
+        "agora": true,
         "legenda": ""
       },
       "youtube": {
         "ativa": true,
         "quando": "",
-        "agora": false,
+        "agora": true,
         "legenda": ""
       },
       "tiktok": {
@@ -95,7 +101,7 @@
       "linkedin": {
         "ativa": true,
         "quando": "",
-        "agora": false,
+        "agora": true,
         "legenda": ""
       }
     }
@@ -104,7 +110,7 @@
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-24 10:49",
-  "atualizado_em": "2026-12-24 13:53",
+  "atualizado_em": "2026-12-24 13:54",
   "sobrepostos": [
     {
       "id": "c3qsb7",
