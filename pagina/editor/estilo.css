@@ -62,7 +62,7 @@ input[type=checkbox] { accent-color: var(--roxo-forte); width: 16px; height: 16p
 a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 
 /* editor */
-.editor { display: flex; flex-wrap: wrap; height: calc(100vh - 57px - 262px); min-height: 380px; }
+.editor { display: flex; flex-wrap: wrap; height: calc(100vh - 57px - 298px); min-height: 422px; }
 .lateral { flex: 1 1 260px; max-width: 300px; background: var(--painel); padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; max-height: 100%; }
 .lateral.esq { border-right: 1px solid var(--linha); }
 .lateral.dir { flex: 1 1 320px; max-width: 360px; border-left: 1px solid var(--linha); overflow-y: auto; }
@@ -112,6 +112,7 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .bloco-t.video .tira img { height: 100%; object-fit: cover; flex: none; }
 .bloco-t.video .nome-bloco { position: absolute; left: 6px; top: 4px; font-size: 11px; background: rgba(0,0,0,.6); padding: 1px 6px; border-radius: 4px; pointer-events: none; max-width: calc(100% - 12px); overflow: hidden; text-overflow: ellipsis; }
 .bloco-t.video.sel { outline: 2px solid #FFD54A; outline-offset: -2px; z-index: 2; }
+.bloco-t.video.sobre { background: #3E6FA8; touch-action: none; }
 .bloco-t.video.arrastando { opacity: .4; }
 .bloco-t .alca { position: absolute; top: 0; bottom: 0; width: 12px; background: #FFD54A; cursor: ew-resize; z-index: 3; touch-action: none; }
 .bloco-t .alca::after { content: ""; position: absolute; left: 5px; top: 35%; bottom: 35%; width: 2px; background: #14141B; border-radius: 1px; }
