@@ -3,7 +3,41 @@
   "id": "2026-12-24-video-7hrj",
   "titulo": "Novo vídeo",
   "formato": "9:16",
-  "clipes": [],
+  "clipes": [
+    {
+      "id": "cref9x",
+      "arquivo": "cref9x.mp4",
+      "tipo": "video",
+      "nome": "FDownloader.net-1183507577408496-(1080p)",
+      "duracao": 45.603,
+      "inicio": 0,
+      "fim": 45.603,
+      "velocidade": 1,
+      "remover_silencios": false,
+      "mascara": {
+        "forma": "nenhuma",
+        "x": 0.08,
+        "y": 0.3,
+        "w": 0.84,
+        "h": 0.4,
+        "raio": 40,
+        "suave": 6
+      },
+      "ajuste": {
+        "modo": "caber",
+        "zoom": 1.526,
+        "x": -0.007,
+        "y": 0.005,
+        "girar": 0,
+        "rot": 0,
+        "espelhar": false,
+        "brilho": 0,
+        "contraste": 1,
+        "saturacao": 1
+      },
+      "volume": 100
+    }
+  ],
   "audio": {
     "original": 100,
     "trilha": null,
@@ -91,5 +125,5 @@
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-24 10:49",
-  "atualizado_em": "2026-12-24 11:17"
+  "atualizado_em": "2026-12-24 11:18"
 }
