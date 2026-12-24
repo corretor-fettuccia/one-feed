@@ -125,7 +125,16 @@
       "escala": 0.427,
       "rot": 0,
       "opacidade": 1,
-      "chaves": []
+      "chaves": [
+        {
+          "t": 1.94,
+          "x": 0.212,
+          "y": 0.863,
+          "escala": 0.427,
+          "rot": 0,
+          "opacidade": 1
+        }
+      ]
     }
   ],
   "adesivos": [],
