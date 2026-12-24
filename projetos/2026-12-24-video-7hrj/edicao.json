@@ -109,11 +109,11 @@
   "textos": [
     {
       "id": "t3bpie",
-      "texto": "i",
+      "texto": "imoplace.com.br",
       "inicio": 0,
       "fim": 3,
-      "x": 0.5,
-      "y": 0.4,
+      "x": 0.227,
+      "y": 0.863,
       "fonte": "negrito",
       "tamanho": 80,
       "cor": "#FFFFFF",
@@ -122,7 +122,7 @@
       "entrada": "aparecer",
       "saida": "nenhuma",
       "continuo": "nenhum",
-      "escala": 1,
+      "escala": 0.427,
       "rot": 0,
       "opacidade": 1,
       "chaves": []
