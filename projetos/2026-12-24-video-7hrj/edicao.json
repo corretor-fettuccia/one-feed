@@ -106,7 +106,28 @@
       }
     }
   },
-  "textos": [],
+  "textos": [
+    {
+      "id": "t3bpie",
+      "texto": "i",
+      "inicio": 0,
+      "fim": 3,
+      "x": 0.5,
+      "y": 0.4,
+      "fonte": "negrito",
+      "tamanho": 80,
+      "cor": "#FFFFFF",
+      "fundo": "contorno",
+      "cor_fundo": "#000000",
+      "entrada": "aparecer",
+      "saida": "nenhuma",
+      "continuo": "nenhum",
+      "escala": 1,
+      "rot": 0,
+      "opacidade": 1,
+      "chaves": []
+    }
+  ],
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-24 10:49",
