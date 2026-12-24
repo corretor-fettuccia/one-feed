@@ -100,28 +100,7 @@
       }
     }
   },
-  "textos": [
-    {
-      "id": "ti9xed",
-      "texto": "Esperando o preço \ndos imóveis \nbaixarem em 2027",
-      "inicio": 0,
-      "fim": 5.36,
-      "x": 0.474,
-      "y": 0.232,
-      "fonte": "negrito",
-      "tamanho": 80,
-      "cor": "#FFFFFF",
-      "fundo": "contorno",
-      "cor_fundo": "#000000",
-      "entrada": "aparecer",
-      "saida": "nenhuma",
-      "continuo": "nenhum",
-      "escala": 0.589,
-      "rot": 0,
-      "opacidade": 1,
-      "chaves": []
-    }
-  ],
+  "textos": [],
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-24 10:49",
