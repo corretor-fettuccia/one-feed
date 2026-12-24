@@ -133,6 +133,14 @@
           "escala": 0.427,
           "rot": 0,
           "opacidade": 1
+        },
+        {
+          "t": 2.12,
+          "x": 0.511,
+          "y": 0.672,
+          "escala": 0.427,
+          "rot": 0,
+          "opacidade": 1
         }
       ]
     }
@@ -140,7 +148,7 @@
   "adesivos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-24 10:49",
-  "atualizado_em": "2026-12-24 13:55",
+  "atualizado_em": "2026-12-24 13:56",
   "sobrepostos": [
     {
       "id": "c3qsb7",
