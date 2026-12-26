@@ -115,7 +115,7 @@
       "fundo": "contorno",
       "cor_fundo": "#000000",
       "entrada": "subir",
-      "saida": "nenhuma",
+      "saida": "encolher",
       "continuo": "nenhum",
       "escala": 1,
       "rot": 0,
