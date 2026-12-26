@@ -120,12 +120,21 @@
       "escala": 1,
       "rot": 0,
       "opacidade": 1,
-      "chaves": []
+      "chaves": [
+        {
+          "t": 9.81,
+          "x": 0.508,
+          "y": 0.224,
+          "escala": 1,
+          "rot": 0,
+          "opacidade": 1
+        }
+      ]
     }
   ],
   "adesivos": [],
   "sobrepostos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-24 22:44",
-  "atualizado_em": "2026-12-26 17:14"
+  "atualizado_em": "2026-12-26 17:15"
 }
