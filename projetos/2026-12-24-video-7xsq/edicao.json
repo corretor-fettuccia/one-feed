@@ -11,6 +11,40 @@
       "nome": "AdoroCinema-fdown.net",
       "duracao": 184.063,
       "inicio": 0,
+      "fim": 10.1,
+      "velocidade": 1,
+      "remover_silencios": false,
+      "mascara": {
+        "forma": "nenhuma",
+        "x": 0.08,
+        "y": 0.3,
+        "w": 0.84,
+        "h": 0.4,
+        "raio": 40,
+        "suave": 6
+      },
+      "ajuste": {
+        "modo": "preencher",
+        "zoom": 0.47,
+        "x": -0.004,
+        "y": -0.009,
+        "girar": 0,
+        "rot": 0,
+        "espelhar": false,
+        "brilho": 0,
+        "contraste": 1,
+        "saturacao": 1,
+        "opacidade": 1
+      },
+      "volume": 100
+    },
+    {
+      "id": "chckcw",
+      "arquivo": "cjg275.mp4",
+      "tipo": "video",
+      "nome": "AdoroCinema-fdown.net (2)",
+      "duracao": 184.063,
+      "inicio": 10.1,
       "fim": 184.063,
       "velocidade": 1,
       "remover_silencios": false,
@@ -106,5 +140,5 @@
   "sobrepostos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-24 22:44",
-  "atualizado_em": "2026-12-26 17:11"
+  "atualizado_em": "2026-12-26 17:12"
 }
