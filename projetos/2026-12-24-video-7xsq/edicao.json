@@ -25,7 +25,7 @@
       },
       "ajuste": {
         "modo": "preencher",
-        "zoom": 0.57,
+        "zoom": 0.528,
         "x": 0,
         "y": 0,
         "girar": 0,
@@ -104,8 +104,8 @@
     {
       "id": "t9je2q",
       "texto": "Seu texto aqui",
-      "inicio": 0,
-      "fim": 3,
+      "inicio": 10.04,
+      "fim": 13.04,
       "x": 0.5,
       "y": 0.4,
       "fonte": "classica",
@@ -126,5 +126,5 @@
   "sobrepostos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-24 22:44",
-  "atualizado_em": "2026-12-26 17:07"
+  "atualizado_em": "2026-12-26 17:08"
 }
