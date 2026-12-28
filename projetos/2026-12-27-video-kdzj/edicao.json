@@ -25,9 +25,9 @@
       },
       "ajuste": {
         "modo": "preencher",
-        "zoom": 1,
-        "x": -0.137,
-        "y": 0.002,
+        "zoom": 0.66,
+        "x": -0.007,
+        "y": -0.002,
         "girar": 0,
         "rot": 0,
         "espelhar": false,
