@@ -249,7 +249,7 @@
       "cor": "#FFFFFF",
       "fundo": "contorno",
       "cor_fundo": "#000000",
-      "entrada": "aparecer",
+      "entrada": "maquina",
       "saida": "nenhuma",
       "continuo": "nenhum",
       "escala": 1,
@@ -262,5 +262,5 @@
   "sobrepostos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-27 21:02",
-  "atualizado_em": "2026-12-27 21:28"
+  "atualizado_em": "2026-12-27 21:29"
 }
