@@ -202,7 +202,7 @@
     }
   },
   "capa": {
-    "tempo": 0.5,
+    "tempo": 4.9,
     "texto": "",
     "arquivo": ""
   },
@@ -288,5 +288,5 @@
   "sobrepostos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-27 21:02",
-  "atualizado_em": "2026-12-27 21:36"
+  "atualizado_em": "2026-12-27 21:37"
 }
