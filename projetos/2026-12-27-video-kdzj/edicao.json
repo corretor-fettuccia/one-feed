@@ -239,12 +239,12 @@
   "textos": [
     {
       "id": "tx5w5q",
-      "texto": "Seu texto aqui",
+      "texto": "Acesse e saiba\nmais...",
       "inicio": 54.1,
       "fim": 57.1,
       "x": 0.5,
       "y": 0.4,
-      "fonte": "negrito",
+      "fonte": "classica",
       "tamanho": 80,
       "cor": "#FFFFFF",
       "fundo": "contorno",
