@@ -259,13 +259,13 @@
     },
     {
       "id": "tyh4p7",
-      "texto": "mon",
+      "texto": "monet-canoas.com.br",
       "inicio": 55.4,
       "fim": 58.4,
-      "x": 0.5,
-      "y": 0.524,
+      "x": 0.504,
+      "y": 0.52,
       "fonte": "negrito",
-      "tamanho": 80,
+      "tamanho": 48,
       "cor": "#FFFFFF",
       "fundo": "contorno",
       "cor_fundo": "#000000",
@@ -282,5 +282,5 @@
   "sobrepostos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-27 21:02",
-  "atualizado_em": "2026-12-27 21:29"
+  "atualizado_em": "2026-12-27 21:30"
 }
