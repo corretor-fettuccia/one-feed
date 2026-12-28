@@ -256,6 +256,26 @@
       "rot": 0,
       "opacidade": 1,
       "chaves": []
+    },
+    {
+      "id": "tyh4p7",
+      "texto": "mon",
+      "inicio": 55.4,
+      "fim": 58.4,
+      "x": 0.5,
+      "y": 0.524,
+      "fonte": "negrito",
+      "tamanho": 80,
+      "cor": "#FFFFFF",
+      "fundo": "contorno",
+      "cor_fundo": "#000000",
+      "entrada": "aparecer",
+      "saida": "nenhuma",
+      "continuo": "nenhum",
+      "escala": 1,
+      "rot": 0,
+      "opacidade": 1,
+      "chaves": []
     }
   ],
   "adesivos": [],
