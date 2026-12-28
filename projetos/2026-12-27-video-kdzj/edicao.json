@@ -37,9 +37,9 @@
         "chaves": [
           {
             "t": 29.25,
-            "zoom": 0.674,
-            "x": -0.061,
-            "y": 0.026,
+            "zoom": 0.831,
+            "x": 0.004,
+            "y": 0.011,
             "rot": 0,
             "opacidade": 1
           }
@@ -156,5 +156,5 @@
   "sobrepostos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-27 21:02",
-  "atualizado_em": "2026-12-27 21:19"
+  "atualizado_em": "2026-12-27 21:20"
 }
