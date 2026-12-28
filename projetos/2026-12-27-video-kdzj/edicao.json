@@ -73,7 +73,15 @@
   ],
   "audio": {
     "original": 100,
-    "trilha": null,
+    "trilha": {
+      "volume": 60,
+      "abaixar_na_fala": true,
+      "fonte": "envio",
+      "arquivo": "audio-mp3-3xe.mpeg",
+      "titulo": "audio.mp3",
+      "autor": "",
+      "licenca": ""
+    },
     "narracao": {
       "ativa": false,
       "fonte": "tts",
@@ -138,5 +146,5 @@
   "sobrepostos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-27 21:02",
-  "atualizado_em": "2026-12-27 21:10"
+  "atualizado_em": "2026-12-27 21:19"
 }
