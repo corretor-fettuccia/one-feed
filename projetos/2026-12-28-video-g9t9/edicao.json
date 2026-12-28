@@ -16,8 +16,8 @@
       "remover_silencios": false,
       "mascara": {
         "forma": "circulo",
-        "x": 0.757,
-        "y": 0.833,
+        "x": 0.186,
+        "y": 0.305,
         "w": 0.7,
         "h": 0.394,
         "raio": 40,
