@@ -25,7 +25,7 @@
       },
       "ajuste": {
         "modo": "preencher",
-        "zoom": 1,
+        "zoom": 0.808,
         "x": 0,
         "y": 0,
         "girar": 0,
@@ -105,5 +105,5 @@
   "sobrepostos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-28 17:43",
-  "atualizado_em": "2026-12-28 17:43"
+  "atualizado_em": "2026-12-28 17:44"
 }
