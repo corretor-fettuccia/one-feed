@@ -33,7 +33,17 @@
         "espelhar": false,
         "brilho": 0,
         "contraste": 1,
-        "saturacao": 1
+        "saturacao": 1,
+        "chaves": [
+          {
+            "t": 5.01,
+            "zoom": 2.237,
+            "x": 0.137,
+            "y": 0.898,
+            "rot": 0,
+            "opacidade": 1
+          }
+        ]
       },
       "volume": 100
     }
@@ -113,5 +123,5 @@
   "sobrepostos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-27 21:02",
-  "atualizado_em": "2026-12-27 21:21"
+  "atualizado_em": "2026-12-27 21:22"
 }
