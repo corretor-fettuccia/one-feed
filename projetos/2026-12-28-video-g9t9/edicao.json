@@ -99,7 +99,7 @@
         "legenda": ""
       },
       "tiktok": {
-        "ativa": false,
+        "ativa": true,
         "quando": "",
         "agora": false,
         "legenda": ""
@@ -117,5 +117,5 @@
   "sobrepostos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-28 17:43",
-  "atualizado_em": "2026-12-28 18:03"
+  "atualizado_em": "2026-12-28 18:08"
 }
