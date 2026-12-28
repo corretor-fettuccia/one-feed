@@ -11,6 +11,39 @@
       "nome": "2026-12-28-00:05:56.129008243",
       "duracao": 95.85,
       "inicio": 0,
+      "fim": 45.5,
+      "velocidade": 1,
+      "remover_silencios": false,
+      "mascara": {
+        "forma": "nenhuma",
+        "x": 0.08,
+        "y": 0.3,
+        "w": 0.84,
+        "h": 0.4,
+        "raio": 40,
+        "suave": 6
+      },
+      "ajuste": {
+        "modo": "preencher",
+        "zoom": 0.674,
+        "x": -0.061,
+        "y": 0.026,
+        "girar": 0,
+        "rot": 0,
+        "espelhar": false,
+        "brilho": 0,
+        "contraste": 1,
+        "saturacao": 1
+      },
+      "volume": 100
+    },
+    {
+      "id": "cqnz34",
+      "arquivo": "cppxxd.mp4",
+      "tipo": "video",
+      "nome": "2026-12-28-00:05:56.129008243 (2)",
+      "duracao": 95.85,
+      "inicio": 45.5,
       "fim": 95.85,
       "velocidade": 1,
       "remover_silencios": false,
@@ -105,5 +138,5 @@
   "sobrepostos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-27 21:02",
-  "atualizado_em": "2026-12-27 21:08"
+  "atualizado_em": "2026-12-27 21:09"
 }
