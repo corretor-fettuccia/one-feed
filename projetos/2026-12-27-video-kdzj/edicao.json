@@ -3,41 +3,7 @@
   "id": "2026-12-27-video-kdzj",
   "titulo": "Novo vídeo",
   "formato": "9:16",
-  "clipes": [
-    {
-      "id": "cpsg49",
-      "arquivo": "cpsg49.mp4",
-      "tipo": "video",
-      "nome": "2026-12-27-23:59:58.848477016",
-      "duracao": 106.15,
-      "inicio": 0,
-      "fim": 106.15,
-      "velocidade": 1,
-      "remover_silencios": false,
-      "mascara": {
-        "forma": "nenhuma",
-        "x": 0.08,
-        "y": 0.3,
-        "w": 0.84,
-        "h": 0.4,
-        "raio": 40,
-        "suave": 6
-      },
-      "ajuste": {
-        "modo": "preencher",
-        "zoom": 0.63,
-        "x": -0.074,
-        "y": 0.011,
-        "girar": 0,
-        "rot": 0,
-        "espelhar": false,
-        "brilho": 0,
-        "contraste": 1,
-        "saturacao": 1
-      },
-      "volume": 100
-    }
-  ],
+  "clipes": [],
   "audio": {
     "original": 100,
     "trilha": null,
@@ -105,5 +71,5 @@
   "sobrepostos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-27 21:02",
-  "atualizado_em": "2026-12-27 21:04"
+  "atualizado_em": "2026-12-27 21:07"
 }
