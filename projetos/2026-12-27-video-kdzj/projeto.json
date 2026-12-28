@@ -10,27 +10,37 @@
     {
       "rede": "instagram",
       "quando": "2026-12-27 21:38",
-      "status": "agendado"
+      "status": "publicado",
+      "id": "18141243241673609",
+      "publicado_em": "2026-12-27 21:42"
     },
     {
       "rede": "facebook",
       "quando": "2026-12-27 21:38",
-      "status": "agendado"
+      "status": "publicado",
+      "id": "1483667247314783",
+      "publicado_em": "2026-12-27 21:42"
     },
     {
       "rede": "youtube",
       "quando": "2026-12-27 21:38",
-      "status": "agendado"
+      "status": "publicado",
+      "id": "76wxDTuIhWE",
+      "publicado_em": "2026-12-27 21:42"
     },
     {
       "rede": "tiktok",
       "quando": "2026-12-27 21:38",
-      "status": "agendado"
+      "status": "publicado",
+      "id": "v_inbox_file~v2.7724148219713980437",
+      "publicado_em": "2026-12-27 21:43"
     },
     {
       "rede": "linkedin",
       "quando": "2026-12-27 21:38",
-      "status": "agendado"
+      "status": "publicado",
+      "id": "urn:li:ugcPost:7543114436983681024",
+      "publicado_em": "2026-12-27 21:43"
     }
   ]
 }
