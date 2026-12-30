@@ -10,27 +10,37 @@
     {
       "rede": "instagram",
       "quando": "2026-12-29 23:21",
-      "status": "agendado"
+      "status": "publicado",
+      "id": "18118913138626726",
+      "publicado_em": "2026-12-29 23:29"
     },
     {
       "rede": "facebook",
       "quando": "2026-12-29 23:21",
-      "status": "agendado"
+      "status": "publicado",
+      "id": "1538758618150107",
+      "publicado_em": "2026-12-29 23:29"
     },
     {
       "rede": "youtube",
       "quando": "2026-12-29 23:21",
-      "status": "agendado"
+      "status": "publicado",
+      "id": "U4fl4AmEtd4",
+      "publicado_em": "2026-12-29 23:29"
     },
     {
       "rede": "tiktok",
       "quando": "2026-12-29 23:21",
-      "status": "agendado"
+      "status": "erro",
+      "tentativas": 1,
+      "erro": "TikTok (início do envio): spam_risk_too_many_pending_share (spam_risk_too_many_pending_share)"
     },
     {
       "rede": "linkedin",
       "quando": "2026-12-29 23:21",
-      "status": "agendado"
+      "status": "publicado",
+      "id": "urn:li:ugcPost:7543865946638057472",
+      "publicado_em": "2026-12-29 23:30"
     }
   ]
 }
