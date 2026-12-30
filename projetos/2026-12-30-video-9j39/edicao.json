@@ -95,7 +95,7 @@
       "linkedin": {
         "ativa": true,
         "quando": "",
-        "agora": false,
+        "agora": true,
         "legenda": ""
       }
     }
