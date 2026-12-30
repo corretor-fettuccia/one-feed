@@ -87,7 +87,7 @@
         "legenda": ""
       },
       "tiktok": {
-        "ativa": false,
+        "ativa": true,
         "quando": "",
         "agora": false,
         "legenda": ""
