@@ -32,7 +32,7 @@
       "rede": "tiktok",
       "quando": "2026-12-29 23:21",
       "status": "erro",
-      "tentativas": 1,
+      "tentativas": 2,
       "erro": "TikTok (início do envio): spam_risk_too_many_pending_share (spam_risk_too_many_pending_share)"
     },
     {
