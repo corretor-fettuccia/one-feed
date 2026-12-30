@@ -103,8 +103,10 @@
   "textos": [],
   "adesivos": [],
   "sobrepostos": [],
-  "estado": "montando",
+  "estado": "agendado",
   "criado_em": "2026-12-29 23:12",
   "atualizado_em": "2026-12-29 23:20",
-  "montagem_pedida_em": "2026-12-30T02:20:44.369Z"
+  "montagem_pedida_em": "2026-12-30T02:20:44.369Z",
+  "renderizado_em": "2026-12-29 23:26",
+  "duracao_final": 170.18
 }
