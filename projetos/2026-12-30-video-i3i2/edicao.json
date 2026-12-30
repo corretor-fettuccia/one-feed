@@ -104,8 +104,8 @@
     {
       "id": "t9gvdh",
       "texto": "Esperaram o valor dos imóveis estabilizar para sair do aluguel.",
-      "inicio": 29.6,
-      "fim": 29.8,
+      "inicio": 29.04,
+      "fim": 30.16,
       "x": 0.5,
       "y": 0.4,
       "fonte": "negrito",
@@ -126,5 +126,5 @@
   "sobrepostos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-30 11:26",
-  "atualizado_em": "2026-12-30 11:29"
+  "atualizado_em": "2026-12-30 11:30"
 }
