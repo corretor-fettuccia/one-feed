@@ -103,7 +103,7 @@
   "textos": [
     {
       "id": "t9gvdh",
-      "texto": "Esperaram \no valor dos imóveis \nestabilizar para sair \ndo aluguel.",
+      "texto": "Esperaram o valor dos imóveis \nestabilizar para sair do aluguel.",
       "inicio": 0,
       "fim": 31.34,
       "x": 0.497,
@@ -126,5 +126,5 @@
   "sobrepostos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-30 11:26",
-  "atualizado_em": "2026-12-30 11:31"
+  "atualizado_em": "2026-12-30 11:32"
 }
