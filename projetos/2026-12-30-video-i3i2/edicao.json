@@ -5,39 +5,6 @@
   "formato": "9:16",
   "clipes": [
     {
-      "id": "cb9tpt",
-      "arquivo": "cb9tpt.mov",
-      "tipo": "video",
-      "nome": "RPReplay_Final1798640697",
-      "duracao": 31.405,
-      "inicio": 0,
-      "fim": 31.405,
-      "velocidade": 1,
-      "remover_silencios": false,
-      "mascara": {
-        "forma": "nenhuma",
-        "x": 0.08,
-        "y": 0.3,
-        "w": 0.84,
-        "h": 0.4,
-        "raio": 40,
-        "suave": 6
-      },
-      "ajuste": {
-        "modo": "preencher",
-        "zoom": 0.469,
-        "x": -0.006,
-        "y": 0.004,
-        "girar": 0,
-        "rot": 0,
-        "espelhar": false,
-        "brilho": 0,
-        "contraste": 1,
-        "saturacao": 1
-      },
-      "volume": 100
-    },
-    {
       "id": "crix7v",
       "arquivo": "crix7v.mov",
       "tipo": "video",
@@ -159,5 +126,5 @@
   "sobrepostos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-30 11:26",
-  "atualizado_em": "2026-12-30 11:39"
+  "atualizado_em": "2026-12-30 11:40"
 }
