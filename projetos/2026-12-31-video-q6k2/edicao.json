@@ -36,39 +36,6 @@
         "saturacao": 1
       },
       "volume": 100
-    },
-    {
-      "id": "cmc4ny",
-      "arquivo": "cmc4ny.png",
-      "tipo": "foto",
-      "nome": "261231162328_Página_0001_Imagem_0001",
-      "duracao": 4.5,
-      "inicio": 0,
-      "fim": 3,
-      "velocidade": 1,
-      "remover_silencios": false,
-      "mascara": {
-        "forma": "nenhuma",
-        "x": 0.08,
-        "y": 0.3,
-        "w": 0.84,
-        "h": 0.4,
-        "raio": 40,
-        "suave": 6
-      },
-      "ajuste": {
-        "modo": "preencher",
-        "zoom": 0.805,
-        "x": 0.004,
-        "y": 0,
-        "girar": 0,
-        "rot": 0,
-        "espelhar": false,
-        "brilho": 0,
-        "contraste": 1,
-        "saturacao": 1
-      },
-      "volume": 100
     }
   ],
   "audio": {
@@ -146,5 +113,5 @@
   "sobrepostos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-31 16:01",
-  "atualizado_em": "2026-12-31 16:16"
+  "atualizado_em": "2026-12-31 16:18"
 }
