@@ -165,7 +165,8 @@
   ],
   "adesivos": [],
   "sobrepostos": [],
-  "estado": "rascunho",
+  "estado": "montando",
   "criado_em": "2026-12-31 16:01",
-  "atualizado_em": "2026-12-31 16:27"
+  "atualizado_em": "2026-12-31 16:27",
+  "montagem_pedida_em": "2026-12-31T19:27:58.909Z"
 }
