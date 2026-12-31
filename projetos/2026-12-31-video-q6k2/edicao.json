@@ -144,13 +144,13 @@
   "textos": [
     {
       "id": "t9a52y",
-      "texto": "Que ",
+      "texto": "Que atuação\nmerecia o Oscar",
       "inicio": 11.2,
       "fim": 14.2,
-      "x": 0.5,
-      "y": 0.4,
+      "x": 0.504,
+      "y": 0.213,
       "fonte": "negrito",
-      "tamanho": 80,
+      "tamanho": 70,
       "cor": "#FFFFFF",
       "fundo": "contorno",
       "cor_fundo": "#000000",
@@ -167,5 +167,5 @@
   "sobrepostos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-31 16:01",
-  "atualizado_em": "2026-12-31 16:23"
+  "atualizado_em": "2026-12-31 16:24"
 }
