@@ -9,7 +9,7 @@
       "arquivo": "c76c92.png",
       "tipo": "foto",
       "nome": "2026-12-31_16-01",
-      "duracao": 5,
+      "duracao": 6.1,
       "inicio": 0,
       "fim": 3,
       "velocidade": 1,
@@ -113,5 +113,5 @@
   "sobrepostos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-31 16:01",
-  "atualizado_em": "2026-12-31 16:08"
+  "atualizado_em": "2026-12-31 16:09"
 }
