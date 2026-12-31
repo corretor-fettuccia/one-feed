@@ -40,7 +40,15 @@
   ],
   "audio": {
     "original": 100,
-    "trilha": null,
+    "trilha": {
+      "volume": 60,
+      "abaixar_na_fala": true,
+      "fonte": "envio",
+      "arquivo": "harry-potter-soundtrack-harry-potter-pro-tc4.mp3",
+      "titulo": "Harry_Potter_Soundtrack_-_Harry_Potter_-Prologue",
+      "autor": "",
+      "licenca": ""
+    },
     "narracao": {
       "ativa": false,
       "fonte": "tts",
@@ -105,5 +113,5 @@
   "sobrepostos": [],
   "estado": "rascunho",
   "criado_em": "2026-12-31 16:01",
-  "atualizado_em": "2026-12-31 16:06"
+  "atualizado_em": "2026-12-31 16:08"
 }
