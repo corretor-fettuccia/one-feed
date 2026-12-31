@@ -130,7 +130,7 @@
       "tiktok": {
         "ativa": true,
         "quando": "",
-        "agora": false,
+        "agora": true,
         "legenda": ""
       },
       "linkedin": {
