@@ -83,7 +83,7 @@
       "facebook": {
         "ativa": true,
         "quando": "",
-        "agora": false,
+        "agora": true,
         "legenda": ""
       },
       "youtube": {
@@ -148,5 +148,5 @@
   ],
   "estado": "rascunho",
   "criado_em": "2026-12-31 22:06",
-  "atualizado_em": "2026-12-31 22:39"
+  "atualizado_em": "2026-12-31 22:40"
 }
