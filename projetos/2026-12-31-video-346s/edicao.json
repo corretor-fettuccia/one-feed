@@ -3,7 +3,74 @@
   "id": "2026-12-31-video-346s",
   "titulo": "Novo vídeo",
   "formato": "9:16",
-  "clipes": [],
+  "clipes": [
+    {
+      "id": "cecpij",
+      "arquivo": "cecpij.png",
+      "tipo": "foto",
+      "nome": "AAA91328-D2F7-4458-8C7A-63F931665E3D",
+      "duracao": 3,
+      "inicio": 0,
+      "fim": 3,
+      "velocidade": 1,
+      "remover_silencios": false,
+      "mascara": {
+        "forma": "nenhuma",
+        "x": 0.08,
+        "y": 0.3,
+        "w": 0.84,
+        "h": 0.4,
+        "raio": 40,
+        "suave": 6
+      },
+      "ajuste": {
+        "modo": "preencher",
+        "zoom": 1,
+        "x": 0,
+        "y": 0,
+        "girar": 0,
+        "rot": 0,
+        "espelhar": false,
+        "brilho": 0,
+        "contraste": 1,
+        "saturacao": 1
+      },
+      "volume": 100
+    },
+    {
+      "id": "c5fs4e",
+      "arquivo": "c5fs4e.mov",
+      "tipo": "video",
+      "nome": "RPReplay_Final1798766806",
+      "duracao": 16.908,
+      "inicio": 0,
+      "fim": 16.908,
+      "velocidade": 1,
+      "remover_silencios": false,
+      "mascara": {
+        "forma": "nenhuma",
+        "x": 0.08,
+        "y": 0.3,
+        "w": 0.84,
+        "h": 0.4,
+        "raio": 40,
+        "suave": 6
+      },
+      "ajuste": {
+        "modo": "preencher",
+        "zoom": 1,
+        "x": 0,
+        "y": 0,
+        "girar": 0,
+        "rot": 0,
+        "espelhar": false,
+        "brilho": 0,
+        "contraste": 1,
+        "saturacao": 1
+      },
+      "volume": 100
+    }
+  ],
   "audio": {
     "original": 100,
     "trilha": null,
