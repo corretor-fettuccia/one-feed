@@ -146,8 +146,10 @@
       "entra": 0
     }
   ],
-  "estado": "montando",
+  "estado": "agendado",
   "criado_em": "2026-12-31 22:06",
   "atualizado_em": "2026-12-31 22:41",
-  "montagem_pedida_em": "2027-01-01T01:41:33.331Z"
+  "montagem_pedida_em": "2027-01-01T01:41:33.331Z",
+  "renderizado_em": "2026-12-31 22:43",
+  "duracao_final": 13.2
 }
