@@ -99,7 +99,7 @@
         "legenda": ""
       },
       "linkedin": {
-        "ativa": true,
+        "ativa": false,
         "quando": "",
         "agora": false,
         "legenda": ""
@@ -148,5 +148,5 @@
   ],
   "estado": "rascunho",
   "criado_em": "2026-12-31 22:06",
-  "atualizado_em": "2026-12-31 22:40"
+  "atualizado_em": "2026-12-31 22:41"
 }
