@@ -108,7 +108,7 @@
       "arquivo": "c3jvw3.png",
       "tipo": "foto",
       "nome": "AAA91328-D2F7-4458-8C7A-63F931665E3D",
-      "duracao": 3,
+      "duracao": 11.55,
       "inicio": 0,
       "fim": 3,
       "velocidade": 1,
@@ -137,10 +137,10 @@
         "chaves": []
       },
       "volume": 100,
-      "entra": 2.45
+      "entra": 0
     }
   ],
   "estado": "rascunho",
   "criado_em": "2026-12-31 22:06",
-  "atualizado_em": "2026-12-31 22:29"
+  "atualizado_em": "2026-12-31 22:30"
 }
