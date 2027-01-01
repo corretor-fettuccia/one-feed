@@ -10,17 +10,23 @@
     {
       "rede": "instagram",
       "quando": "2027-01-01 01:46",
-      "status": "agendado"
+      "status": "publicado",
+      "id": "18129375662317080",
+      "publicado_em": "2027-01-01 01:48"
     },
     {
       "rede": "facebook",
       "quando": "2027-01-01 01:46",
-      "status": "agendado"
+      "status": "publicado",
+      "id": "1610266001121836",
+      "publicado_em": "2027-01-01 01:48"
     },
     {
       "rede": "tiktok",
       "quando": "2027-01-01 01:46",
-      "status": "agendado"
+      "status": "publicado",
+      "id": "v_inbox_file~v2.7725696099565979654",
+      "publicado_em": "2027-01-01 01:48"
     }
   ]
 }
