@@ -82,8 +82,8 @@
       },
       "facebook": {
         "ativa": true,
-        "quando": "",
-        "agora": true,
+        "quando": "2026-12-31",
+        "agora": false,
         "legenda": ""
       },
       "youtube": {
