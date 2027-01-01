@@ -125,8 +125,8 @@
       "ajuste": {
         "modo": "caber",
         "zoom": 0.6,
-        "x": 0,
-        "y": 0,
+        "x": -0.845,
+        "y": 0.003,
         "girar": 0,
         "rot": 0,
         "espelhar": false,
