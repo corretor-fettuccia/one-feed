@@ -95,7 +95,7 @@
       "tiktok": {
         "ativa": true,
         "quando": "2026-12-31 23:30",
-        "agora": false,
+        "agora": true,
         "legenda": ""
       },
       "linkedin": {
