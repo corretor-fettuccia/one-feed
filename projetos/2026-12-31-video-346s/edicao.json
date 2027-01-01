@@ -146,7 +146,8 @@
       "entra": 0
     }
   ],
-  "estado": "rascunho",
+  "estado": "montando",
   "criado_em": "2026-12-31 22:06",
-  "atualizado_em": "2026-12-31 22:41"
+  "atualizado_em": "2026-12-31 22:41",
+  "montagem_pedida_em": "2027-01-01T01:41:33.331Z"
 }
