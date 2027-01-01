@@ -77,7 +77,7 @@
       "instagram": {
         "ativa": true,
         "quando": "",
-        "agora": true,
+        "agora": false,
         "legenda": ""
       },
       "facebook": {
