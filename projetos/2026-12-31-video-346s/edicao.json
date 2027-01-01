@@ -9,7 +9,7 @@
       "arquivo": "cecpij.png",
       "tipo": "foto",
       "nome": "AAA91328-D2F7-4458-8C7A-63F931665E3D",
-      "duracao": 10.4,
+      "duracao": 12.4,
       "inicio": 0,
       "fim": 3,
       "velocidade": 1,
@@ -110,7 +110,7 @@
       "nome": "RPReplay_Final1798766806",
       "duracao": 16.908,
       "inicio": 0,
-      "fim": 10.41,
+      "fim": 12.9,
       "velocidade": 1,
       "remover_silencios": false,
       "mascara": {
@@ -142,5 +142,5 @@
   ],
   "estado": "rascunho",
   "criado_em": "2026-12-31 22:06",
-  "atualizado_em": "2026-12-31 22:36"
+  "atualizado_em": "2026-12-31 22:37"
 }
