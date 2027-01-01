@@ -100,7 +100,28 @@
       }
     }
   },
-  "textos": [],
+  "textos": [
+    {
+      "id": "ti49hz",
+      "texto": "Seu texto aqui",
+      "inicio": 11.9,
+      "fim": 12.4,
+      "x": 0.5,
+      "y": 0.4,
+      "fonte": "negrito",
+      "tamanho": 80,
+      "cor": "#FFFFFF",
+      "fundo": "contorno",
+      "cor_fundo": "#000000",
+      "entrada": "aparecer",
+      "saida": "nenhuma",
+      "continuo": "nenhum",
+      "escala": 1,
+      "rot": 0,
+      "opacidade": 1,
+      "chaves": []
+    }
+  ],
   "adesivos": [],
   "sobrepostos": [
     {
@@ -110,7 +131,7 @@
       "nome": "RPReplay_Final1798766806",
       "duracao": 16.908,
       "inicio": 0,
-      "fim": 12.9,
+      "fim": 12.84,
       "velocidade": 1,
       "remover_silencios": false,
       "mascara": {
