@@ -100,28 +100,7 @@
       }
     }
   },
-  "textos": [
-    {
-      "id": "t2kevh",
-      "texto": "Seu texto aqui",
-      "inicio": 5.5,
-      "fim": 8.5,
-      "x": 0.5,
-      "y": 0.4,
-      "fonte": "negrito",
-      "tamanho": 80,
-      "cor": "#FFFFFF",
-      "fundo": "contorno",
-      "cor_fundo": "#000000",
-      "entrada": "aparecer",
-      "saida": "nenhuma",
-      "continuo": "nenhum",
-      "escala": 1,
-      "rot": 0,
-      "opacidade": 1,
-      "chaves": []
-    }
-  ],
+  "textos": [],
   "adesivos": [],
   "sobrepostos": [
     {
