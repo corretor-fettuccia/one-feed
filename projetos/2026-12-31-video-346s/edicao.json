@@ -77,13 +77,13 @@
       "instagram": {
         "ativa": true,
         "quando": "2026-12-31 23:30",
-        "agora": false,
+        "agora": true,
         "legenda": ""
       },
       "facebook": {
         "ativa": true,
         "quando": "2026-12-31 23:30",
-        "agora": false,
+        "agora": true,
         "legenda": ""
       },
       "youtube": {
@@ -148,7 +148,7 @@
   ],
   "estado": "agendado",
   "criado_em": "2026-12-31 22:06",
-  "atualizado_em": "2026-12-31 22:41",
+  "atualizado_em": "2027-01-01 01:44",
   "montagem_pedida_em": "2027-01-01T01:41:33.331Z",
   "renderizado_em": "2026-12-31 22:43",
   "duracao_final": 13.2
