@@ -31,9 +31,10 @@
     {
       "rede": "tiktok",
       "quando": "2027-01-01 10:06",
-      "status": "erro",
+      "status": "publicado",
       "tentativas": 1,
-      "erro": "TikTok (início do envio): spam_risk_too_many_pending_share (spam_risk_too_many_pending_share)"
+      "id": "v_inbox_file~v2.7725994742345713672",
+      "publicado_em": "2027-01-01 21:06"
     },
     {
       "rede": "linkedin",
